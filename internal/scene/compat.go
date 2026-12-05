@@ -68,6 +68,15 @@ type Features struct {
 var Full = Features{SectionColors: true, ListSpacing: true, BarChips: true, CenterLabels: true, Dots: true,
 	SmallStepper: true, CardLine: true}
 
+// Next is a device on the first TECHO5 release with the name bar's chips (#861), the dots block (#863)
+// and the small stepper (#864): every feature but the line card, which is not a pull request yet. That
+// release is not out, so FeaturesFor gives Next to no version yet; once its number is known, a case for
+// it above v1.6.64's is all that changes here. Until then it is the level the scenes are checked at
+// against a build of upstream main with #861 and #864 (test/compat, CI), and the level of the README's
+// one-line pictures.
+var Next = Features{SectionColors: true, ListSpacing: true, BarChips: true, CenterLabels: true, Dots: true,
+	SmallStepper: true}
+
 // V1664 is a device on v1.6.64 or later, up to the release that brings the rest of the #720 changes:
 // centered wide labels (#862), but no name bar chips, dots block, small stepper or line card.
 var V1664 = Features{SectionColors: true, ListSpacing: true, CenterLabels: true}
@@ -96,8 +105,8 @@ func FeaturesFor(version string) Features {
 	case !release(version):
 		return Full
 	case atLeast(version, 1, 6, 64):
-		// TODO: a level per release as the other #720 changes (#861, #863, #864, the line card) are
-		// released, up to Full.
+		// TODO: the release with #861, #863 and #864 gets Next, in a case of its own above this one; the
+		// line card's release, Full.
 		return V1664
 	case atLeast(version, 1, 6, 60):
 		return V1660

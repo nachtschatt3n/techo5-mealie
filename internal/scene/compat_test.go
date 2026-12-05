@@ -32,6 +32,24 @@ func TestFeaturesFor(t *testing.T) {
 	}
 }
 
+// Next is v1.6.64 with the name bar's chips, the dots block and the small stepper, and Full without the
+// line card: the first release with #861, #863 and #864 is to get no more and no less.
+func TestNextLevel(t *testing.T) {
+	want := scene.V1664
+	want.BarChips, want.Dots, want.SmallStepper = true, true, true
+	if scene.Next != want {
+		t.Errorf("Next = %+v, want %+v", scene.Next, want)
+	}
+	full := scene.Next
+	full.CardLine = true
+	if full != scene.Full {
+		t.Errorf("Next with the line card = %+v, want Full %+v", full, scene.Full)
+	}
+	if scene.CardForm(scene.Next) != "" {
+		t.Errorf("Next sends the card as a %q, want the regular card", scene.CardForm(scene.Next))
+	}
+}
+
 // walkBlocks calls each on b and every block in it.
 func walkBlocks(b api.Block, each func(api.Block)) {
 	each(b)
@@ -193,15 +211,16 @@ func TestRefusedForColor(t *testing.T) {
 	}
 }
 
-// TestExportCompat writes every case's page and card, at every screen and in both languages, as the
-// scene.set the add-on sends a device of each feature level, to read with an older daemon's addonapi
+// TestExportCompat writes every case's page and card (a line card with its form where the level has
+// it), at every screen and in both languages, as the scene.set the add-on sends a device of each feature
+// level, to read with an older daemon's addonapi
 // (its strict decoder and ValidScene): MEALS_COMPAT_OUT=dir go test ./internal/scene -run TestExportCompat.
 func TestExportCompat(t *testing.T) {
 	out := os.Getenv("MEALS_COMPAT_OUT")
 	if out == "" {
 		t.Skip("MEALS_COMPAT_OUT is not set")
 	}
-	levels := map[string]scene.Features{"legacy": scene.Legacy, "v1658": scene.V1658, "v1660": scene.V1660, "v1664": scene.V1664, "full": scene.Full}
+	levels := map[string]scene.Features{"legacy": scene.Legacy, "v1658": scene.V1658, "v1660": scene.V1660, "v1664": scene.V1664, "next": scene.Next, "full": scene.Full}
 	n := 0
 	for level, f := range levels {
 		dir := filepath.Join(out, level)
@@ -212,8 +231,8 @@ func TestExportCompat(t *testing.T) {
 			for _, sc := range screens {
 				for _, lang := range []string{"en", "de"} {
 					b, s := pageFor(t, c.name, sc.w, sc.h, lang, f)
-					write := func(on string, root api.Block) {
-						raw, err := api.Marshal(api.SceneSet{On: on, Scene: scene.Adapt(root, f)})
+					write := func(on, form string, root api.Block) {
+						raw, err := api.Marshal(api.SceneSet{On: on, Form: form, Scene: scene.Adapt(root, f)})
 						if err != nil {
 							t.Fatal(err)
 						}
@@ -223,9 +242,15 @@ func TestExportCompat(t *testing.T) {
 						}
 						n++
 					}
-					write(api.OnPage, b)
-					if card, ok := scene.Card(s, lang); ok {
-						write(api.OnCard, card)
+					write(api.OnPage, "", b)
+					// The card as the add-on sends it at this level: a line, with its form, with the line
+					// card (app.render), else the card.
+					card, ok := scene.Card(s, lang)
+					if f.CardLine {
+						card, ok = scene.CardLine(s, lang)
+					}
+					if ok {
+						write(api.OnCard, scene.CardForm(f), card)
 					}
 				}
 			}

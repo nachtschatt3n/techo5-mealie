@@ -6,6 +6,9 @@
 //
 //	MEALS_COMPAT_OUT=$PWD/out/compat go test ./internal/scene -run TestExportCompat
 //	cd test/compat && go run . -dir ../../out/compat -taken legacy,v1658,v1660,v1664
+//
+// CI also runs it against a build with the #720 changes a release does not have yet (a go mod edit
+// -replace to its checkout), with next among the levels taken.
 package main
 
 import (

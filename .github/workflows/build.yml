@@ -46,6 +46,25 @@ jobs:
           MEALS_COMPAT_OUT="$PWD/out/compat" go test ./internal/scene -run TestExportCompat -count=1
           cd test/compat && go vet . && go run . -dir ../../out/compat -taken legacy,v1658,v1660,v1664
 
+      # Until a TECHO5 release has #861 and #864: upstream main with them, a scratch branch on the author's
+      # fork (see the fake job's TECHO5_NEXT_*). Release day: this step and the checkout go, and test/compat
+      # pins the release, with next among the levels it takes.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: nachtschatt3n/techo5
+          ref: 5904433b11cca128e729a22f9f35c81082444a79
+          path: .techo5-next
+
+      - name: Scenes as upstream main with #861 and #864 reads them
+        run: |
+          # The same scenes, read with that build's decoder: every level up to Next (the first release
+          # with #861, #863 and #864) must be taken whole; Full's line cards are counted (no line card
+          # there yet).
+          cd test/compat
+          go mod edit -replace github.com/HuskerMinion/techo5/echod="$GITHUB_WORKSPACE/.techo5-next/echod"
+          GOFLAGS=-mod=mod go run . -dir ../../out/compat -taken legacy,v1658,v1660,v1664,next
+          git checkout -- go.mod go.sum
+
       - name: Build
         run: if [ "$GITHUB_REF_TYPE" = tag ]; then VERSION="$GITHUB_REF_NAME" ./build.sh; else ./build.sh; fi
 
@@ -93,6 +112,11 @@ jobs:
       TECHO5_API_REPO: nachtschatt3n/techo5
       TECHO5_API_SHA: 17637076a841aaa99fb6ce151c93d031ad5a0b0a
       TECHO5_RELEASE: v1.6.64
+      # The README's one-line pictures, until a release has #861 and #864: upstream main 35a9d395 (which
+      # has #863) with #861 (addon-bar-chips-v4) and #864 (addon-compact-stepper-v3) on top, the
+      # scratch branch scratch-mealie110-render on the author's fork. No line card in it.
+      TECHO5_NEXT_REPO: nachtschatt3n/techo5
+      TECHO5_NEXT_SHA: 5904433b11cca128e729a22f9f35c81082444a79
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
@@ -114,6 +138,12 @@ jobs:
           ref: ${{ env.TECHO5_RELEASE }}
           path: .techo5-release
 
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: ${{ env.TECHO5_NEXT_REPO }}
+          ref: ${{ env.TECHO5_NEXT_SHA }}
+          path: .techo5-next
+
       - name: Scripted run (test/fake/run.sh)
         run: TECHO5="$PWD/.techo5-api" OUT="$PWD/out/fake" test/fake/run.sh
 
@@ -129,6 +159,17 @@ jobs:
           grep -q "Version: \"$TECHO5_RELEASE\"" "$f" && grep -q 'd.name = m.ID, "Mealie"' "$f"
           TECHO5="$PWD/.techo5-release" OUT="$PWD/out/screenshots" test/fake/screenshots.sh
 
+      - name: Screenshots with the chips in the name bar (upstream main with #861 and #864)
+        if: success() || failure()
+        run: |
+          # This build's fake says no release, so the add-on sends it every feature: the view chips in
+          # the name bar, the dots block, the small stepper, and the line card, which it refuses once
+          # (NO_LINE_CARD=1) before the add-on sends the card as the card, as on a device.
+          f=.techo5-next/echod/cmd/techo5-addon-fake/main.go
+          sed -i -e 's/d.id, d.name = m.ID, m.ID/d.id, d.name = m.ID, "Mealie"/' "$f"
+          grep -q 'd.name = m.ID, "Mealie"' "$f"
+          NO_LINE_CARD=1 TECHO5="$PWD/.techo5-next" OUT="$PWD/out/screenshots-next" test/fake/screenshots.sh
+
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
@@ -136,3 +177,4 @@ jobs:
           path: |
             out/fake
             out/screenshots
+            out/screenshots-next
