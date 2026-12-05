@@ -53,7 +53,6 @@ type Recorder struct {
 	calls  []Call
 	page   *api.Block
 	card   *api.Block
-	form   string // the card's (api.CardForms), "" for none
 	images map[string][]byte
 	timers int
 	alive  map[string]string // running timers, by id: their names
@@ -75,9 +74,6 @@ type Recorder struct {
 	// NoSmallStepper makes it a daemon without the small stepper (upstream PR addon-compact-stepper): a
 	// scene.set or scene.patch with a stepper that has a size is refused, as such a daemon refuses it.
 	NoSmallStepper bool
-	// NoCardLine makes it a daemon without the line card (upstream PR addon-card-line): a scene.set with
-	// a form is refused, as such a daemon refuses any key it does not know.
-	NoCardLine bool
 	// Now stamps the calls.
 	Now func() time.Time
 }
@@ -289,40 +285,12 @@ func (r *Recorder) SetScene(_ context.Context, on string, root api.Block) error 
 	r.mu.Lock()
 	b := root.Clone()
 	if on == api.OnCard {
-		r.card, r.form = &b, ""
+		r.card = &b
 	} else {
 		r.page = &b
 	}
 	r.mu.Unlock()
 	return nil
-}
-
-// SetCardForm is scene.set of the card in a form, checked in it as the daemon checks it; with NoCardLine
-// it is refused as such a daemon's strict reading refuses it.
-func (r *Recorder) SetCardForm(_ context.Context, form string, root api.Block) error {
-	if r.NoCardLine && form != "" {
-		_ = r.add(Call{Op: api.OpSceneSet, On: api.OnCard, Text: "refused: form"})
-		return api.Errorf(api.CodeBadRequest, `%s's arguments do not read: json: unknown field "form"`, api.OpSceneSet)
-	}
-	if err := api.ValidSceneForm(api.OnCard, form, root, nil); err != nil {
-		_ = r.add(Call{Op: api.OpSceneSet, On: api.OnCard, Text: "refused: " + err.Error()})
-		return err
-	}
-	if err := r.add(Call{Op: api.OpSceneSet, On: api.OnCard, Block: root.Clone()}); err != nil {
-		return err
-	}
-	r.mu.Lock()
-	b := root.Clone()
-	r.card, r.form = &b, form
-	r.mu.Unlock()
-	return nil
-}
-
-// CardForm is the form the card was last set in (api.FormLine, "" for none).
-func (r *Recorder) CardForm() string {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	return r.form
 }
 
 func (r *Recorder) PatchScene(_ context.Context, on, id string, with api.Block) error {
@@ -343,9 +311,9 @@ func (r *Recorder) PatchScene(_ context.Context, on, id string, with api.Block) 
 		return errStepperSize(st)
 	}
 	r.mu.Lock()
-	cur, form := r.page, ""
+	cur := r.page
 	if on == api.OnCard {
-		cur, form = r.card, r.form
+		cur = r.card
 	}
 	r.mu.Unlock()
 	if cur == nil {
@@ -359,7 +327,7 @@ func (r *Recorder) PatchScene(_ context.Context, on, id string, with api.Block) 
 		_ = r.add(Call{Op: api.OpScenePatch, On: on, ID: id, Text: "refused: no such id"})
 		return api.Errorf(api.CodeBadRequest, "no block %s", id)
 	}
-	if err := api.ValidSceneForm(on, form, out, nil); err != nil {
+	if err := api.ValidScene(on, out, nil); err != nil {
 		_ = r.add(Call{Op: api.OpScenePatch, On: on, ID: id, Text: "refused: " + err.Error()})
 		return err
 	}
@@ -378,7 +346,7 @@ func (r *Recorder) PatchScene(_ context.Context, on, id string, with api.Block) 
 
 func (r *Recorder) ClearCard(context.Context) error {
 	r.mu.Lock()
-	r.card, r.form = nil, ""
+	r.card = nil
 	r.mu.Unlock()
 	return r.add(Call{Op: api.OpCardClear})
 }

@@ -319,27 +319,6 @@ func Card(s model.Snapshot, lang string) (api.Block, bool) {
 	return api.Column(kids...), true
 }
 
-// CardLine is the card as one line by the clock (api.FormLine): tonight's recipe in bold and how much is
-// left to buy, small, side by side, each one line, the device's to cut. The device puts the add-on's mark
-// before them, where the card has its name. ok is false as for Card.
-func CardLine(s model.Snapshot, lang string) (api.Block, bool) {
-	var kids []api.Block
-	if s.Tonight != "" {
-		kids = append(kids, bold(Text(cut(oneLine(text.T(lang, "addon_tonight", s.Tonight)), api.MaxCardText), api.SizeBody)))
-	}
-	if s.Shop.Loaded && s.Shop.ToBuy > 0 {
-		kids = append(kids, Text(oneLine(text.T(lang, "meals_to_buy", s.Shop.ToBuy)), api.SizeSmall))
-	}
-	if len(kids) == 0 || !s.Configured {
-		return api.Block{}, false
-	}
-	return api.Row(kids...), true
-}
-
-// oneLine is words with their line breaks and runs of spaces made single spaces: a line card's words
-// have no line break.
-func oneLine(s string) string { return strings.Join(strings.Fields(s), " ") }
-
 // isOne is whether the servings read as one serving.
 func isOne(v float64) bool { return math.Abs(v-1) < 1e-9 }
 

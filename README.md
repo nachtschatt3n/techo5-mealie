@@ -163,7 +163,6 @@ refused; on an older release that part looks a little different.
 | The view chips (Shopping, Plan, Cooking) in the page's name bar ([#861](https://github.com/HuskerMinion/techo5/pull/861)) | not released yet | They lead the page's first row (as in the [v1.6.64 pictures](docs/screenshots/v1.6.64/)). |
 | Page dots under a recipe's steps, tapped to go to a step ([#863](https://github.com/HuskerMinion/techo5/pull/863)) | not released yet | Small chips with a dot each. |
 | A small servings stepper, as tall as a chip ([#864](https://github.com/HuskerMinion/techo5/pull/864)) | not released yet | The regular stepper, a button tall. |
-| The card as one line by the clock (`"form": "line"`) | not released yet | The regular card along the foot of the clock. |
 
 | | |
 |---|---|
@@ -240,8 +239,7 @@ plan moved to the day it runs, with the page named as the catalog names the add-
 
 - `docs/screenshots/`, the view chips in the name bar: a build of TECHO5's main branch with #861 and
   #864 on top (#863 is in main), until a release has them. Its fake says no release, so the add-on sends
-  every feature, and the line card, which that build doesn't have, is refused once and sent again as
-  the card (`NO_LINE_CARD=1`). From the CI artifact's `out/screenshots-next/`.
+  every feature. From the CI artifact's `out/screenshots-next/`.
 - `docs/screenshots/v1.6.64/`: TECHO5 v1.6.64's `techo5-addon-fake`, told to say that version. From
   `out/screenshots/`.
 

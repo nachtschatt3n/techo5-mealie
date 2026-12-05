@@ -8,8 +8,10 @@ For the first TECHO5 release with #861 (the view chips in the name bar), #863 (t
 - Built against that TECHO5 release instead of the commit on the author's fork: go.mod names the
   release and the `replace` is gone. *(To do on release day; until then still the fork commit.)*
 - That release and later ones get the name bar's chips, the page dots and the small servings stepper
-  (`scene.Next`); v1.6.64 up to it get what they got before. The line card is not in a release yet:
-  the card stays the card there.
+  (`scene.Next`); v1.6.64 up to it get what they got before.
+- The card is the card on every device: the line card (`"form": "line"`, the card as one line by the
+  clock) is not in a TECHO5 release, so its API is not in the module the add-on now builds against.
+  1.0.x drew it on a development build that had it; it comes back once a release has it.
 - The README's pictures show the page as that release draws it, with the view chips in the name bar;
   the v1.6.64 pictures are kept in `docs/screenshots/v1.6.64/`.
 - CI reads every scene with that release's decoder as well as v1.6.64's, and draws both sets of

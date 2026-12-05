@@ -87,8 +87,3 @@ func sameShape(a, b *api.Block) bool {
 // Check is a page or card scene checked as the device checks it, plus the add-on's own budget: within
 // 64 KB, 500 blocks, 12 deep, 32 images (ValidScene counts all of them).
 func Check(on string, root api.Block) error { return api.ValidScene(on, root, nil) }
-
-// CheckCard is Check for the card in form (CardForm).
-func CheckCard(form string, root api.Block) error {
-	return api.ValidSceneForm(api.OnCard, form, root, nil)
-}

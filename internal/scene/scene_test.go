@@ -770,30 +770,6 @@ func TestCard(t *testing.T) {
 	}
 }
 
-// The card as one line: tonight's recipe in bold and what is left to buy, small, in one row a line card
-// may hold, and no line break even when the recipe's name has one.
-func TestCardLine(t *testing.T) {
-	m, _ := newModel(t, 960, 480)
-	modeltest.Answer(m)
-	c, ok := scene.CardLine(m.Snapshot(""), "en")
-	if !ok {
-		t.Fatal("no line")
-	}
-	if err := api.ValidSceneForm(api.OnCard, api.FormLine, c, nil); err != nil {
-		t.Fatal(err)
-	}
-	if c.Type != api.BlockRow || len(c.Children) != 2 || !c.Children[0].Bold || c.Children[1].Size != api.SizeSmall ||
-		!hosttest.Has(c, "Tonight: Lentil curry") || !hosttest.Has(c, "5 to buy") {
-		t.Errorf("line %+v", c)
-	}
-	s := m.Snapshot("")
-	s.Tonight = "Lentil\ncurry"
-	c, _ = scene.CardLine(s, "en")
-	if err := api.ValidSceneForm(api.OnCard, api.FormLine, c, nil); err != nil || !hosttest.Has(c, "Tonight: Lentil curry") {
-		t.Errorf("a name with a line break: %q, %v", hosttest.Texts(c), err)
-	}
-}
-
 func TestParseID(t *testing.T) {
 	for id, ok := range map[string]bool{"item_0123456789ab": true, "item_" + model.ItemKey("x"): true, "item_0": false,
 		"item_0123456789AB": false, "item_": false, "item_x": false, "more_0": true, "more_150": true, "more": false,

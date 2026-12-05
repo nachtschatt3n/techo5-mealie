@@ -32,21 +32,13 @@ func TestFeaturesFor(t *testing.T) {
 	}
 }
 
-// Next is v1.6.64 with the name bar's chips, the dots block and the small stepper, and Full without the
-// line card: the first release with #861, #863 and #864 is to get no more and no less.
+// Next is v1.6.64 with the name bar's chips, the dots block and the small stepper, which is Full: the
+// first release with #861, #863 and #864 is to get no more and no less.
 func TestNextLevel(t *testing.T) {
 	want := scene.V1664
 	want.BarChips, want.Dots, want.SmallStepper = true, true, true
-	if scene.Next != want {
-		t.Errorf("Next = %+v, want %+v", scene.Next, want)
-	}
-	full := scene.Next
-	full.CardLine = true
-	if full != scene.Full {
-		t.Errorf("Next with the line card = %+v, want Full %+v", full, scene.Full)
-	}
-	if scene.CardForm(scene.Next) != "" {
-		t.Errorf("Next sends the card as a %q, want the regular card", scene.CardForm(scene.Next))
+	if scene.Next != want || scene.Full != want {
+		t.Errorf("Next = %+v, Full = %+v, want %+v", scene.Next, scene.Full, want)
 	}
 }
 
@@ -186,21 +178,6 @@ func TestRefusedForStepperSize(t *testing.T) {
 	}
 }
 
-func TestRefusedForForm(t *testing.T) {
-	err := api.Errorf(api.CodeBadRequest, `scene.set's arguments do not read: json: unknown field "form"`)
-	if !scene.RefusedForForm(err) {
-		t.Error("a daemon's refusal of the card's form is not recognized")
-	}
-	for _, err := range []error{nil, errors.New("too_large"), api.Errorf(api.CodeBadRequest, `scene.set's arguments do not read: json: unknown field "color"`)} {
-		if scene.RefusedForForm(err) {
-			t.Errorf("%v is taken for a form refusal", err)
-		}
-	}
-	if scene.CardForm(scene.Full) != api.FormLine || scene.CardForm(scene.V1660) != "" || scene.FeaturesFor("v0.0.0-dev") != scene.Full {
-		t.Error("the card's form does not follow the line card")
-	}
-}
-
 func TestRefusedForColor(t *testing.T) {
 	err := api.Errorf(api.CodeBadRequest, `scene.set's arguments do not read: json: unknown field "color"`)
 	if !scene.RefusedForColor(err) {
@@ -211,9 +188,8 @@ func TestRefusedForColor(t *testing.T) {
 	}
 }
 
-// TestExportCompat writes every case's page and card (a line card with its form where the level has
-// it), at every screen and in both languages, as the scene.set the add-on sends a device of each feature
-// level, to read with an older daemon's addonapi
+// TestExportCompat writes every case's page and card, at every screen and in both languages, as the
+// scene.set the add-on sends a device of each feature level, to read with an older daemon's addonapi
 // (its strict decoder and ValidScene): MEALS_COMPAT_OUT=dir go test ./internal/scene -run TestExportCompat.
 func TestExportCompat(t *testing.T) {
 	out := os.Getenv("MEALS_COMPAT_OUT")
@@ -231,8 +207,8 @@ func TestExportCompat(t *testing.T) {
 			for _, sc := range screens {
 				for _, lang := range []string{"en", "de"} {
 					b, s := pageFor(t, c.name, sc.w, sc.h, lang, f)
-					write := func(on, form string, root api.Block) {
-						raw, err := api.Marshal(api.SceneSet{On: on, Form: form, Scene: scene.Adapt(root, f)})
+					write := func(on string, root api.Block) {
+						raw, err := api.Marshal(api.SceneSet{On: on, Scene: scene.Adapt(root, f)})
 						if err != nil {
 							t.Fatal(err)
 						}
@@ -242,15 +218,9 @@ func TestExportCompat(t *testing.T) {
 						}
 						n++
 					}
-					write(api.OnPage, "", b)
-					// The card as the add-on sends it at this level: a line, with its form, with the line
-					// card (app.render), else the card.
-					card, ok := scene.Card(s, lang)
-					if f.CardLine {
-						card, ok = scene.CardLine(s, lang)
-					}
-					if ok {
-						write(api.OnCard, scene.CardForm(f), card)
+					write(api.OnPage, b)
+					if card, ok := scene.Card(s, lang); ok {
+						write(api.OnCard, card)
 					}
 				}
 			}

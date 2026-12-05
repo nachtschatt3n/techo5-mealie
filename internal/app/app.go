@@ -30,7 +30,6 @@ import (
 // Host is what the add-on asks of the daemon.
 type Host interface {
 	SetScene(ctx context.Context, on string, root api.Block) error
-	SetCardForm(ctx context.Context, form string, root api.Block) error
 	PatchScene(ctx context.Context, on, id string, with api.Block) error
 	ClearCard(ctx context.Context) error
 	OpenScreen(ctx context.Context) error
@@ -181,7 +180,7 @@ func (a *App) Connect(host Host, w api.Welcome) {
 	a.feat = scene.FeaturesFor(w.Device.Version)
 	a.opt.Log.Info("mealie: connected", "device_version", w.Device.Version, "section_colors", a.feat.SectionColors,
 		"list_spacing", a.feat.ListSpacing, "bar_chips", a.feat.BarChips, "center_labels", a.feat.CenterLabels,
-		"dots", a.feat.Dots, "small_stepper", a.feat.SmallStepper, "card_line", a.feat.CardLine)
+		"dots", a.feat.Dots, "small_stepper", a.feat.SmallStepper)
 	a.m.Layout = layout.Of(w.Device.Width, w.Device.Height)
 	a.page, a.card, a.cardDismissed, a.cardHours = nil, nil, false, nil
 	a.awake = ""
@@ -353,16 +352,11 @@ func (a *App) render() {
 		a.send(api.OnPage, &a.page, page, pageFor)
 	}
 	cfg := a.m.Config()
-	// The card as one line by the clock on a daemon that takes it, else the card; built again for a.feat
-	// when a refusal narrows it (a line refused is the card at once).
+	// The card, built again for a.feat when a refusal narrows it.
 	var ok bool
 	cardFor := func() api.Block {
 		var built api.Block
-		if a.feat.CardLine {
-			built, ok = scene.CardLine(snap, a.lang)
-		} else {
-			built, ok = scene.Card(snap, a.lang)
-		}
+		built, ok = scene.Card(snap, a.lang)
 		return scene.Adapt(built, a.feat)
 	}
 	card := cardFor()
@@ -379,8 +373,8 @@ func (a *App) render() {
 		}
 	case a.cardDismissed && a.card != nil && reflect.DeepEqual(*a.card, card):
 		// Swiped away: it comes back only when what it says changes (tomorrow's dinner, the count).
-	case scene.CheckCard(scene.CardForm(a.feat), card) != nil:
-		a.refused(api.OnCard, "mealie: a card the device would refuse", scene.CheckCard(scene.CardForm(a.feat), card))
+	case scene.Check(api.OnCard, card) != nil:
+		a.refused(api.OnCard, "mealie: a card the device would refuse", scene.Check(api.OnCard, card))
 	default:
 		a.send(api.OnCard, &a.card, card, cardFor)
 	}
@@ -420,12 +414,7 @@ func (a *App) send(on string, last **api.Block, b api.Block, rebuild func() api.
 			}
 		}
 	}
-	set := func(b api.Block) error {
-		if on == api.OnCard && a.feat.CardLine {
-			return a.host.SetCardForm(ctx, api.FormLine, b)
-		}
-		return a.host.SetScene(ctx, on, b)
-	}
+	set := func(b api.Block) error { return a.host.SetScene(ctx, on, b) }
 	err := set(b)
 	// A daemon older than its welcome said (a development build says v0.0.0-dev and is sent everything) refuses
 	// one thing it does not know at a time: each refusal narrows a.feat for the rest of the connection, and
@@ -459,10 +448,6 @@ func (a *App) refused(on, what string, err error) {
 // whether it dropped anything: false for a refusal of something else, or one already dropped.
 func (a *App) narrow(err error) bool {
 	switch {
-	case scene.RefusedForForm(err) && a.feat.CardLine:
-		// A daemon without the line card: the card it has always been from here on, sent at once.
-		a.opt.Log.Warn("mealie: the device does not take a line card; drawing the card", "err", err)
-		a.feat.CardLine = false
 	case scene.RefusedForBar(err) && a.feat.BarChips:
 		// A daemon without the name bar's chips: from here on the view chips lead the views' first rows
 		// again (PageFor). The wide labels came after the bar's chips (#720's order), so a daemon without

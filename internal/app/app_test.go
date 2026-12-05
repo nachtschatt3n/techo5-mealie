@@ -47,7 +47,6 @@ type rigOpt struct {
 	w, h      int
 	version   string // the welcome's Device.Version
 	noColors  bool   // the stand-in daemon refuses section colors, as v1.6.55 does
-	noLine    bool   // the stand-in daemon refuses a card's form, as one before the line card does
 	imageWait time.Duration
 	// log, when set, takes every log line, Info and up, besides the test's own log.
 	log io.Writer
@@ -72,7 +71,6 @@ func newRig(t *testing.T, o rigOpt) *rig {
 	rec := hosttest.New()
 	rec.Now = clk.Now
 	rec.NoColors = o.noColors
-	rec.NoCardLine = o.noLine
 	r := &rig{t: t, rec: rec, fake: fake, srv: srv, clk: clk, dir: t.TempDir()}
 	log := slog.New(slog.NewTextHandler(testWriter{t}, &slog.HandlerOptions{Level: slog.LevelWarn}))
 	if o.log != nil {
@@ -881,52 +879,6 @@ func TestCardOverTheClock(t *testing.T) {
 	}
 }
 
-// On a daemon with the line card (an unstamped build) the card goes as one line, patched in its form; on a
-// release, which has no line card yet, as the card. One that refuses the form although its welcome did
-// not say so gets the card at once, and from then on.
-func TestCardAsALine(t *testing.T) {
-	r := newRig(t, rigOpt{})
-	r.drain()
-	c, ok := r.rec.Card()
-	if !ok || r.rec.CardForm() != api.FormLine || c.Type != api.BlockRow || !hosttest.Has(c, "Tonight: Lentil curry") {
-		t.Fatalf("card %v in %q: %+v", ok, r.rec.CardForm(), c)
-	}
-	r.shown(true) // the shopping list is read: the line gains "5 to buy"
-	if c, _ := r.rec.Card(); !hosttest.Has(c, "5 to buy") || r.rec.CardForm() != api.FormLine {
-		t.Errorf("the changed line: %q in %q", hosttest.Texts(c), r.rec.CardForm())
-	}
-
-	rel := newRig(t, rigOpt{version: "v1.6.62"})
-	rel.drain()
-	if c, ok := rel.rec.Card(); !ok || rel.rec.CardForm() != "" || c.Type != api.BlockColumn {
-		t.Errorf("a release's card %v in %q: %+v", ok, rel.rec.CardForm(), c)
-	}
-
-	old := newRig(t, rigOpt{noLine: true})
-	old.drain()
-	c, ok = old.rec.Card()
-	if !ok || old.rec.CardForm() != "" || c.Type != api.BlockColumn || !hosttest.Has(c, "Tonight: Lentil curry") {
-		t.Fatalf("after a refused line: card %v in %q: %+v", ok, old.rec.CardForm(), c)
-	}
-	refused := func() int {
-		n := 0
-		for _, call := range old.rec.Calls() {
-			if call.Op == api.OpSceneSet && call.Text == "refused: form" {
-				n++
-			}
-		}
-		return n
-	}
-	before := refused()
-	old.shown(true)
-	if refused() != before || before != 1 {
-		t.Errorf("%d refused lines, then %d: a line was sent again after the device refused one", before, refused())
-	}
-	if c, _ := old.rec.Card(); !hosttest.Has(c, "5 to buy") || c.Type != api.BlockColumn {
-		t.Errorf("the card after a refused line: %+v", c)
-	}
-}
-
 // The card is up only in its hours, read in the time_zone setting's zone: by default from 12:00 to
 // 22:00, the afternoon and the evening. Outside them it is taken off the clock and nothing is set; at
 // 12:00 it is set, at 22:00 taken off, and one swiped away in the evening is back the next afternoon.
@@ -953,8 +905,8 @@ func TestCardHours(t *testing.T) {
 	r.clk.Add(time.Minute) // 12:00
 	r.a.Tick()
 	r.drain()
-	if c, ok := r.rec.Card(); !ok || r.rec.CardForm() != api.FormLine || !hosttest.Has(c, "Tonight: Lentil curry") {
-		t.Fatalf("no line at 12:00: %v %q", ok, hosttest.Texts(c))
+	if c, ok := r.rec.Card(); !ok || !hosttest.Has(c, "Tonight: Lentil curry") {
+		t.Fatalf("no card at 12:00: %v %q", ok, hosttest.Texts(c))
 	}
 	r.clk.Add(10 * time.Hour) // 22:00
 	r.a.Tick()

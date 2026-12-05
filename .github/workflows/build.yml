@@ -57,12 +57,11 @@ jobs:
 
       - name: Scenes as upstream main with #861 and #864 reads them
         run: |
-          # The same scenes, read with that build's decoder: every level up to Next (the first release
-          # with #861, #863 and #864) must be taken whole; Full's line cards are counted (no line card
-          # there yet).
+          # The same scenes, read with that build's decoder: every level must be taken whole (Next, the
+          # first release with #861, #863 and #864, is Full).
           cd test/compat
           go mod edit -replace github.com/HuskerMinion/techo5/echod="$GITHUB_WORKSPACE/.techo5-next/echod"
-          GOFLAGS=-mod=mod go run . -dir ../../out/compat -taken legacy,v1658,v1660,v1664,next
+          GOFLAGS=-mod=mod go run . -dir ../../out/compat -taken legacy,v1658,v1660,v1664,next,full
           git checkout -- go.mod go.sum
 
       - name: Build
@@ -163,12 +162,11 @@ jobs:
         if: success() || failure()
         run: |
           # This build's fake says no release, so the add-on sends it every feature: the view chips in
-          # the name bar, the dots block, the small stepper, and the line card, which it refuses once
-          # (NO_LINE_CARD=1) before the add-on sends the card as the card, as on a device.
+          # the name bar, the dots block and the small stepper.
           f=.techo5-next/echod/cmd/techo5-addon-fake/main.go
           sed -i -e 's/d.id, d.name = m.ID, m.ID/d.id, d.name = m.ID, "Mealie"/' "$f"
           grep -q 'd.name = m.ID, "Mealie"' "$f"
-          NO_LINE_CARD=1 TECHO5="$PWD/.techo5-next" OUT="$PWD/out/screenshots-next" test/fake/screenshots.sh
+          TECHO5="$PWD/.techo5-next" OUT="$PWD/out/screenshots-next" test/fake/screenshots.sh
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()

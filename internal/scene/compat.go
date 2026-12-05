@@ -38,9 +38,10 @@ import (
 //     (addon-compact-stepper), in no release yet. Before it a stepper with a size is refused as bad_request ("the stepper servings
 //     has no size"), and the servings are a stepper of the default size, a button tall.
 //   - The line card (scene.set's "form": "line" for the card, the card as one line by the clock) is
-//     upstream PR addon-card-line, in no release yet. Before it a scene.set with a form is refused as
-//     bad_request ("scene.set's arguments do not read: json: unknown field \"form\""), and the card is
-//     the card: a box along the foot under the add-on's name.
+//     upstream PR addon-card-line, in no release, so its API is not in the TECHO5 module the add-on
+//     builds against: the add-on sends the card, a box along the foot under the add-on's name, to every
+//     device. 1.0.x sent a line to a development build that had it; that comes back when a release has
+//     it.
 //   - Everything else it uses (the block types, the icon/row/stepper rules, the limits, hello's welcome,
 //     the ops) is the same in v1.6.55, v1.6.58 and v1.6.60; screen.hold, voice and ha.* came in v1.6.58
 //     and are not used.
@@ -58,24 +59,20 @@ type Features struct {
 	Dots bool
 	// SmallStepper is whether a stepper may be small (api.SizeSmall), a chip's height.
 	SmallStepper bool
-	// CardLine is whether the card may be set as a line (api.FormLine, CardLine).
-	CardLine bool
 }
 
-// Full is every feature: a device with the five #720 changes (the name bar's chips, centered wide labels,
-// the dots block, the small stepper and the line card). Only centered wide labels are in a release
-// (v1.6.64); the others are taken by a development build that has them.
+// Full is every feature: a device with the four #720 changes the add-on uses (the name bar's chips,
+// centered wide labels, the dots block and the small stepper). Only centered wide labels are in a
+// release (v1.6.64); the others are taken by a development build that has them.
 var Full = Features{SectionColors: true, ListSpacing: true, BarChips: true, CenterLabels: true, Dots: true,
-	SmallStepper: true, CardLine: true}
+	SmallStepper: true}
 
 // Next is a device on the first TECHO5 release with the name bar's chips (#861), the dots block (#863)
-// and the small stepper (#864): every feature but the line card, which is not a pull request yet. That
-// release is not out, so FeaturesFor gives Next to no version yet; once its number is known, a case for
-// it above v1.6.64's is all that changes here. Until then it is the level the scenes are checked at
-// against a build of upstream main with #861 and #864 (test/compat, CI), and the level of the README's
-// one-line pictures.
-var Next = Features{SectionColors: true, ListSpacing: true, BarChips: true, CenterLabels: true, Dots: true,
-	SmallStepper: true}
+// and the small stepper (#864): every feature, Full. That release is not out, so FeaturesFor gives Next
+// to no version yet; once its number is known, a case for it above v1.6.64's is all that changes here.
+// Until then it is the level the scenes are checked at against a build of upstream main with #861 and
+// #864 (test/compat, CI), and the level of the README's one-line pictures.
+var Next = Full
 
 // V1664 is a device on v1.6.64 or later, up to the release that brings the rest of the #720 changes:
 // centered wide labels (#862), but no name bar chips, dots block, small stepper or line card.
@@ -105,8 +102,7 @@ func FeaturesFor(version string) Features {
 	case !release(version):
 		return Full
 	case atLeast(version, 1, 6, 64):
-		// TODO: the release with #861, #863 and #864 gets Next, in a case of its own above this one; the
-		// line card's release, Full.
+		// TODO: the release with #861, #863 and #864 gets Next, in a case of its own above this one.
 		return V1664
 	case atLeast(version, 1, 6, 60):
 		return V1660
@@ -257,19 +253,4 @@ func RefusedForStepperSize(err error) bool {
 	}
 	e := err.Error()
 	return strings.Contains(e, "stepper") && strings.HasSuffix(strings.TrimSpace(e), "has no size")
-}
-
-// RefusedForForm is whether err is a daemon's refusal of a card's form (scene.set's arguments with an
-// unknown field "form"): one without the line card although its welcome did not say so (a build with no
-// release stamped in), so the add-on sends the card it has always been for the rest of the connection.
-func RefusedForForm(err error) bool {
-	return err != nil && strings.Contains(err.Error(), `unknown field "form"`)
-}
-
-// CardForm is the form the card is sent in with f: api.FormLine with the line card, else none.
-func CardForm(f Features) string {
-	if f.CardLine {
-		return api.FormLine
-	}
-	return ""
 }

@@ -93,10 +93,10 @@ func TestSectionColorRefusedFallsBack(t *testing.T) {
 }
 
 // A v1.6.64 device (centered wide labels, #862, and none of the other #720 changes) is sent nothing it
-// would refuse: a stand-in daemon that refuses the name bar's chips, the dots block, the small stepper
-// and the line card is never refused, on any view, and the add-on keeps the v1.6.64 level.
+// would refuse: a stand-in daemon that refuses the name bar's chips, the dots block and the small
+// stepper is never refused, on any view, and the add-on keeps the v1.6.64 level.
 func TestRelease1664IsNeverRefused(t *testing.T) {
-	r := newRig(t, rigOpt{version: "v1.6.64", noLine: true})
+	r := newRig(t, rigOpt{version: "v1.6.64"})
 	r.rec.NoBarChips = true
 	r.rec.NoDots = true
 	r.rec.NoSmallStepper = true
@@ -112,9 +112,6 @@ func TestRelease1664IsNeverRefused(t *testing.T) {
 	}
 	if r.a.feat != scene.V1664 {
 		t.Errorf("features %+v, want %+v", r.a.feat, scene.V1664)
-	}
-	if r.rec.CardForm() != "" {
-		t.Errorf("the card was set as %q, want the regular card", r.rec.CardForm())
 	}
 }
 
@@ -152,24 +149,22 @@ func TestListSpacingByVersion(t *testing.T) {
 }
 
 // A build with no release stamped in (a development build says v0.0.0-dev) is sent everything and narrowed by
-// what it refuses: on code with every #720 change but the line card it keeps all but the line; on v1.6.60 code it keeps the
-// spacing and the checkbox icons; on v1.6.58 code it is
-// refused once for spacing and keeps the colors; on v1.6.55 code it is refused for a color, then for
+// what it refuses: on code with every #720 change it keeps them all; on v1.6.60 code it keeps the spacing
+// and the checkbox icons; on v1.6.58 code it is refused once for spacing and keeps the colors; on v1.6.55 code it is refused for a color, then for
 // spacing, and ends with neither. Every view is drawn in the end.
 func TestUnstampedBuildNarrowsByRefusal(t *testing.T) {
 	for _, tc := range []struct {
-		name                                                  string
-		noColors, noSpacing, noBar, noDots, noStepper, noLine bool
-		want                                                  scene.Features
+		name                                          string
+		noColors, noSpacing, noBar, noDots, noStepper bool
+		want                                          scene.Features
 	}{
-		{"every #720 change", false, false, false, false, false, false, scene.Full},
-		{"all but the line card", false, false, false, false, false, true, scene.Next},
-		{"v1.6.60 code", false, false, true, true, true, true, scene.V1660},
-		{"v1.6.58 code", false, true, true, true, true, true, scene.V1658},
-		{"v1.6.55 code", true, true, true, true, true, true, scene.Legacy},
+		{"every #720 change", false, false, false, false, false, scene.Full},
+		{"v1.6.60 code", false, false, true, true, true, scene.V1660},
+		{"v1.6.58 code", false, true, true, true, true, scene.V1658},
+		{"v1.6.55 code", true, true, true, true, true, scene.Legacy},
 	} {
 		for _, v := range []string{"v0.0.0-dev", ""} {
-			r := newRig(t, rigOpt{version: v, noColors: tc.noColors, noLine: tc.noLine})
+			r := newRig(t, rigOpt{version: v, noColors: tc.noColors})
 			r.rec.NoListSpacing = tc.noSpacing
 			r.rec.NoBarChips = tc.noBar
 			r.rec.NoDots = tc.noDots
