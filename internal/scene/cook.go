@@ -103,14 +103,18 @@ const (
 func IngredientList(c model.CookSnap, lang string) api.Block {
 	secs := []api.Section{{Items: []api.Block{}}}
 	shown, total, size := 0, countLines(c), 0
+	more := func() {
+		last := &secs[len(secs)-1]
+		last.Items = append(last.Items, lines(Text(text.T(lang, "addon_more_n", total-shown), api.SizeSmall), 1))
+	}
+each:
 	for _, l := range c.Lines {
 		var line string
 		if l.Text != "" {
 			line = cut(l.Text, MaxIngredientText)
 		}
 		if l.Text != "" && (shown >= MaxIngredientLines || size+len(line) > MaxIngredientBytes) {
-			last := &secs[len(secs)-1]
-			last.Items = append(last.Items, lines(Text(text.T(lang, "addon_more_n", total-shown), api.SizeSmall), 1))
+			more()
 			break
 		}
 		if l.Section != "" {
@@ -123,6 +127,13 @@ func IngredientList(c model.CookSnap, lang string) api.Block {
 			case len(secs) <= MaxIngredientSections:
 				size += len(h)
 				secs = append(secs, api.Section{Heading: h, Color: "amber", Items: []api.Block{}})
+			default:
+				// No room for another heading: the lines under it would show under the last one, so the
+				// list ends here.
+				if shown < total {
+					more()
+				}
+				break each
 			}
 		}
 		if l.Text != "" {

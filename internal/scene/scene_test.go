@@ -1134,3 +1134,25 @@ func TestWideScriptRecipeBudget(t *testing.T) {
 		}
 	}
 }
+
+// Past MaxIngredientSections headings the list ends with "+N more": a later section's lines never show
+// under an earlier heading.
+func TestIngredientSectionsCapped(t *testing.T) {
+	_, s := pageFor(t, "cook-0", 1280, 800, "en", scene.V1664)
+	var ls []model.Line
+	for i := range scene.MaxIngredientSections + 5 {
+		ls = append(ls, model.Line{Section: fmt.Sprintf("Part %d", i+1), Text: fmt.Sprintf("thing %d", i+1)})
+	}
+	s.Cook.Lines = ls
+	b := scene.IngredientList(s.Cook, "en")
+	if n := len(b.Sections); n != scene.MaxIngredientSections {
+		t.Errorf("%d sections, want %d", n, scene.MaxIngredientSections)
+	}
+	last := b.Sections[len(b.Sections)-1]
+	if last.Heading != fmt.Sprintf("Part %d", scene.MaxIngredientSections) || !hosttest.Has(b, "+5 more") {
+		t.Errorf("the last section is %q, texts %q", last.Heading, hosttest.Texts(b))
+	}
+	if hosttest.Has(b, fmt.Sprintf("thing %d", scene.MaxIngredientSections+1)) {
+		t.Error("a line of a section past the cap is listed under an earlier heading")
+	}
+}
