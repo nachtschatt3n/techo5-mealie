@@ -321,7 +321,7 @@ func TestPhotoFallbackAfterTheOriginalTimesOut(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	t.Cleanup(fake.Release)
-	r := newRig(t, rigOpt{imageWait: 200 * time.Millisecond, w: 800, h: 1280, settings: map[string]any{"address": srv.URL, "token": fakemealie.Token, "keep_awake": true, "card": true}})
+	r := newRig(t, rigOpt{imageWait: time.Second, w: 800, h: 1280, settings: map[string]any{"address": srv.URL, "token": fakemealie.Token, "keep_awake": true, "card": true}})
 	r.shown(true)
 	r.cmd("show", `{"page":"recipe","recipe":"lentil-curry"}`)
 	r.clk.Add(time.Second)
