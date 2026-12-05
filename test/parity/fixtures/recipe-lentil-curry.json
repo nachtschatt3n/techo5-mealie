@@ -1,0 +1,135 @@
+{
+ "id": "id-lentil-curry",
+ "slug": "lentil-curry",
+ "name": "Lentil curry",
+ "description": "A **mild** red lentil curry with coconut milk, ginger and a little lime. Good with rice or flatbread, and better the next day.",
+ "image": "k-lentil-curry",
+ "recipeServings": 4,
+ "recipeYieldQuantity": 0,
+ "totalTimeSeconds": 2700,
+ "recipeIngredient": [
+  {
+   "referenceId": "l1",
+   "title": null,
+   "quantity": 250,
+   "unit": {
+    "name": "gram",
+    "pluralName": "grams",
+    "abbreviation": "g",
+    "pluralAbbreviation": "g",
+    "useAbbreviation": true,
+    "fraction": false
+   },
+   "food": {
+    "name": "red lentils",
+    "pluralName": null
+   },
+   "note": "",
+   "display": "250 g red lentils"
+  },
+  {
+   "referenceId": "l2",
+   "title": null,
+   "quantity": 1,
+   "unit": null,
+   "food": {
+    "name": "onion",
+    "pluralName": "onions"
+   },
+   "note": "",
+   "display": "1 onion"
+  },
+  {
+   "referenceId": "l3",
+   "title": null,
+   "quantity": 400,
+   "unit": {
+    "name": "millilitre",
+    "pluralName": "millilitres",
+    "abbreviation": "ml",
+    "useAbbreviation": true,
+    "fraction": false
+   },
+   "food": {
+    "name": "coconut milk",
+    "pluralName": null
+   },
+   "note": "",
+   "display": "400 ml coconut milk"
+  },
+  {
+   "referenceId": "l4",
+   "title": null,
+   "quantity": 0,
+   "unit": null,
+   "food": null,
+   "note": "",
+   "display": "salt to taste"
+  },
+  {
+   "referenceId": "l5",
+   "title": "To serve",
+   "quantity": 0,
+   "unit": null,
+   "food": null,
+   "note": "",
+   "display": ""
+  },
+  {
+   "referenceId": "l6",
+   "title": null,
+   "quantity": 1,
+   "unit": null,
+   "food": {
+    "name": "lime",
+    "pluralName": "limes"
+   },
+   "note": "",
+   "display": "1 lime"
+  }
+ ],
+ "recipeInstructions": [
+  {
+   "id": "",
+   "title": "",
+   "summary": "Onion",
+   "text": "Fry the onion for 5 minutes.",
+   "ingredientReferences": [
+    {
+     "referenceId": "l2"
+    }
+   ],
+   "durationSeconds": null
+  },
+  {
+   "id": "",
+   "title": "",
+   "summary": "Simmer",
+   "text": "Add the lentils and the coconut milk and simmer 20-25 Min.",
+   "ingredientReferences": [
+    {
+     "referenceId": "l1"
+    },
+    {
+     "referenceId": "l3"
+    }
+   ],
+   "durationSeconds": null
+  },
+  {
+   "id": "",
+   "title": "",
+   "summary": "",
+   "text": "Season and serve with lime.",
+   "ingredientReferences": [
+    {
+     "referenceId": "l4"
+    },
+    {
+     "referenceId": "l6"
+    }
+   ],
+   "durationSeconds": null
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "type": "column",
+ "children": [
+  {
+   "type": "list",
+   "weight": 1,
+   "sections": [
+    {
+     "items": [
+      {
+       "type": "row",
+       "children": [
+        {
+         "type": "text",
+         "text": "Nothing planned for the next 7 days"
+        }
+       ],
+       "icon": "mdi:calendar-blank-outline"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "spacing": "small",
+ "bar": [
+  {
+   "type": "chip",
+   "id": "view_shopping",
+   "label": "Shopping"
+  },
+  {
+   "type": "chip",
+   "id": "view_plan",
+   "label": "Plan",
+   "selected": true
+  }
+ ]
+}

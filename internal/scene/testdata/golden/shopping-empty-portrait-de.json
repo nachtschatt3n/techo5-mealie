@@ -1,0 +1,65 @@
+{
+ "type": "column",
+ "children": [
+  {
+   "type": "row",
+   "id": "hdr",
+   "children": [
+    {
+     "type": "text",
+     "text": "Weekly",
+     "bold": true,
+     "max_lines": 1
+    },
+    {
+     "type": "text",
+     "text": "0 zu kaufen",
+     "size": "small",
+     "max_lines": 1
+    },
+    {
+     "type": "text",
+     "weight": 1,
+     "text": "Stand 09:30",
+     "size": "small",
+     "align": "end",
+     "max_lines": 1
+    }
+   ]
+  },
+  {
+   "type": "list",
+   "weight": 1,
+   "sections": [
+    {
+     "items": [
+      {
+       "type": "row",
+       "children": [
+        {
+         "type": "text",
+         "text": "Nichts zu kaufen"
+        }
+       ],
+       "icon": "mdi:cart-outline"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "spacing": "small",
+ "bar": [
+  {
+   "type": "chip",
+   "id": "view_shopping",
+   "label": "Einkauf",
+   "selected": true
+  },
+  {
+   "type": "chip",
+   "id": "view_plan",
+   "label": "Plan"
+  }
+ ]
+}

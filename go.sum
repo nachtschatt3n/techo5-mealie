@@ -1,0 +1,4 @@
+github.com/nachtschatt3n/techo5/echod v0.0.0-20261204093134-17637076a841 h1:lYO0CuBctgI05YRXGmtYaORaeY+joe1jJNwZ6VfHaHw=
+github.com/nachtschatt3n/techo5/echod v0.0.0-20261204093134-17637076a841/go.mod h1:xg1eMndnfJfJP6xvyvRURkMDBr5W1FGQou36SsoSFnw=
+golang.org/x/image v0.46.0 h1:b1+oYj0Jbp6K5MDT4i4/eZpYlk3V8SJhhDKh6LBHAyQ=
+golang.org/x/image v0.46.0/go.mod h1:3B3W05VGVQyuXucLINLjXKrqISASfi4Xj+iCVkLMwew=

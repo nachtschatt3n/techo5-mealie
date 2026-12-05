@@ -1,0 +1,391 @@
+{
+ "page": 1,
+ "perPage": -1,
+ "total": 21,
+ "totalPages": 1,
+ "items": [
+  {
+   "id": 1,
+   "date": "2026-11-23",
+   "endDate": "2026-11-29",
+   "entryType": "dinner",
+   "title": "",
+   "text": "",
+   "recipeId": "id-apple-cake",
+   "recipeScale": 1,
+   "recipe": {
+    "id": "id-apple-cake",
+    "slug": "apple-cake",
+    "name": "Apple cake",
+    "image": "k-apple-cake",
+    "recipeServings": 0,
+    "recipeYieldQuantity": 0,
+    "totalTimeSeconds": 2700
+   }
+  },
+  {
+   "id": 5,
+   "date": "2026-11-23",
+   "endDate": null,
+   "entryType": "dessert",
+   "title": "",
+   "text": "",
+   "recipeId": "id-apple-cake",
+   "recipeScale": 1,
+   "recipe": {
+    "id": "id-apple-cake",
+    "slug": "apple-cake",
+    "name": "Apple cake",
+    "image": "k-apple-cake",
+    "recipeServings": 0,
+    "recipeYieldQuantity": 0,
+    "totalTimeSeconds": 2700
+   }
+  },
+  {
+   "id": 4,
+   "date": "2026-11-23",
+   "endDate": null,
+   "entryType": "snack",
+   "title": "",
+   "text": "",
+   "recipeId": "id-pancakes",
+   "recipeScale": 1,
+   "recipe": {
+    "id": "id-pancakes",
+    "slug": "pancakes",
+    "name": "Pancakes",
+    "image": "k-pancakes",
+    "recipeServings": 0,
+    "recipeYieldQuantity": 0,
+    "totalTimeSeconds": 2700
+   }
+  },
+  {
+   "id": 3,
+   "date": "2026-11-23",
+   "endDate": null,
+   "entryType": "dinner",
+   "title": "",
+   "text": "",
+   "recipeId": "id-lentil-curry",
+   "recipeScale": 1,
+   "recipe": {
+    "id": "id-lentil-curry",
+    "slug": "lentil-curry",
+    "name": "Lentil curry",
+    "image": "k-lentil-curry",
+    "recipeServings": 0,
+    "recipeYieldQuantity": 0,
+    "totalTimeSeconds": 2700
+   }
+  },
+  {
+   "id": 2,
+   "date": "2026-11-23",
+   "endDate": null,
+   "entryType": "breakfast",
+   "title": "",
+   "text": "",
+   "recipeId": "id-pancakes",
+   "recipeScale": 1,
+   "recipe": {
+    "id": "id-pancakes",
+    "slug": "pancakes",
+    "name": "Pancakes",
+    "image": "k-pancakes",
+    "recipeServings": 0,
+    "recipeYieldQuantity": 0,
+    "totalTimeSeconds": 2700
+   }
+  },
+  {
+   "id": 6,
+   "date": "2026-11-23",
+   "endDate": null,
+   "entryType": "lunch",
+   "title": "",
+   "text": "",
+   "recipeId": "id-tomato-soup",
+   "recipeScale": 1,
+   "recipe": {
+    "id": "id-tomato-soup",
+    "slug": "tomato-soup",
+    "name": "Tomato soup",
+    "image": "k-tomato-soup",
+    "recipeServings": 0,
+    "recipeYieldQuantity": 0,
+    "totalTimeSeconds": 2700
+   }
+  },
+  {
+   "id": 12,
+   "date": "2026-11-24",
+   "endDate": null,
+   "entryType": "dinner",
+   "title": "",
+   "text": "",
+   "recipeId": "id-lentil-curry",
+   "recipeScale": 1,
+   "recipe": {
+    "id": "id-lentil-curry",
+    "slug": "lentil-curry",
+    "name": "Lentil curry with rice and a long name that wraps",
+    "image": "k-lentil-curry",
+    "recipeServings": 0,
+    "recipeYieldQuantity": 0,
+    "totalTimeSeconds": 2700
+   }
+  },
+  {
+   "id": 13,
+   "date": "2026-11-24",
+   "endDate": null,
+   "entryType": "lunch",
+   "title": "",
+   "text": "",
+   "recipeId": "id-tomato-soup",
+   "recipeScale": 1,
+   "recipe": {
+    "id": "id-tomato-soup",
+    "slug": "tomato-soup",
+    "name": "Tomato soup",
+    "image": "k-tomato-soup",
+    "recipeServings": 0,
+    "recipeYieldQuantity": 0,
+    "totalTimeSeconds": 2700
+   }
+  },
+  {
+   "id": 14,
+   "date": "2026-11-25",
+   "endDate": null,
+   "entryType": "dinner",
+   "title": "",
+   "text": "",
+   "recipeId": "id-lentil-curry",
+   "recipeScale": 1,
+   "recipe": {
+    "id": "id-lentil-curry",
+    "slug": "lentil-curry",
+    "name": "Lentil curry with rice and a long name that wraps",
+    "image": "k-lentil-curry",
+    "recipeServings": 0,
+    "recipeYieldQuantity": 0,
+    "totalTimeSeconds": 2700
+   }
+  },
+  {
+   "id": 15,
+   "date": "2026-11-25",
+   "endDate": null,
+   "entryType": "lunch",
+   "title": "",
+   "text": "",
+   "recipeId": "id-tomato-soup",
+   "recipeScale": 1,
+   "recipe": {
+    "id": "id-tomato-soup",
+    "slug": "tomato-soup",
+    "name": "Tomato soup",
+    "image": "k-tomato-soup",
+    "recipeServings": 0,
+    "recipeYieldQuantity": 0,
+    "totalTimeSeconds": 2700
+   }
+  },
+  {
+   "id": 16,
+   "date": "2026-11-26",
+   "endDate": null,
+   "entryType": "dinner",
+   "title": "",
+   "text": "",
+   "recipeId": "id-lentil-curry",
+   "recipeScale": 1,
+   "recipe": {
+    "id": "id-lentil-curry",
+    "slug": "lentil-curry",
+    "name": "Lentil curry with rice and a long name that wraps",
+    "image": "k-lentil-curry",
+    "recipeServings": 0,
+    "recipeYieldQuantity": 0,
+    "totalTimeSeconds": 2700
+   }
+  },
+  {
+   "id": 17,
+   "date": "2026-11-26",
+   "endDate": null,
+   "entryType": "lunch",
+   "title": "",
+   "text": "",
+   "recipeId": "id-tomato-soup",
+   "recipeScale": 1,
+   "recipe": {
+    "id": "id-tomato-soup",
+    "slug": "tomato-soup",
+    "name": "Tomato soup",
+    "image": "k-tomato-soup",
+    "recipeServings": 0,
+    "recipeYieldQuantity": 0,
+    "totalTimeSeconds": 2700
+   }
+  },
+  {
+   "id": 18,
+   "date": "2026-11-27",
+   "endDate": null,
+   "entryType": "dinner",
+   "title": "",
+   "text": "",
+   "recipeId": "id-lentil-curry",
+   "recipeScale": 1,
+   "recipe": {
+    "id": "id-lentil-curry",
+    "slug": "lentil-curry",
+    "name": "Lentil curry with rice and a long name that wraps",
+    "image": "k-lentil-curry",
+    "recipeServings": 0,
+    "recipeYieldQuantity": 0,
+    "totalTimeSeconds": 2700
+   }
+  },
+  {
+   "id": 19,
+   "date": "2026-11-27",
+   "endDate": null,
+   "entryType": "lunch",
+   "title": "",
+   "text": "",
+   "recipeId": "id-tomato-soup",
+   "recipeScale": 1,
+   "recipe": {
+    "id": "id-tomato-soup",
+    "slug": "tomato-soup",
+    "name": "Tomato soup",
+    "image": "k-tomato-soup",
+    "recipeServings": 0,
+    "recipeYieldQuantity": 0,
+    "totalTimeSeconds": 2700
+   }
+  },
+  {
+   "id": 20,
+   "date": "2026-11-28",
+   "endDate": null,
+   "entryType": "dinner",
+   "title": "",
+   "text": "",
+   "recipeId": "id-lentil-curry",
+   "recipeScale": 1,
+   "recipe": {
+    "id": "id-lentil-curry",
+    "slug": "lentil-curry",
+    "name": "Lentil curry with rice and a long name that wraps",
+    "image": "k-lentil-curry",
+    "recipeServings": 0,
+    "recipeYieldQuantity": 0,
+    "totalTimeSeconds": 2700
+   }
+  },
+  {
+   "id": 21,
+   "date": "2026-11-28",
+   "endDate": null,
+   "entryType": "lunch",
+   "title": "",
+   "text": "",
+   "recipeId": "id-tomato-soup",
+   "recipeScale": 1,
+   "recipe": {
+    "id": "id-tomato-soup",
+    "slug": "tomato-soup",
+    "name": "Tomato soup",
+    "image": "k-tomato-soup",
+    "recipeServings": 0,
+    "recipeYieldQuantity": 0,
+    "totalTimeSeconds": 2700
+   }
+  },
+  {
+   "id": 22,
+   "date": "2026-11-29",
+   "endDate": null,
+   "entryType": "dinner",
+   "title": "",
+   "text": "",
+   "recipeId": "id-lentil-curry",
+   "recipeScale": 1,
+   "recipe": {
+    "id": "id-lentil-curry",
+    "slug": "lentil-curry",
+    "name": "Lentil curry with rice and a long name that wraps",
+    "image": "k-lentil-curry",
+    "recipeServings": 0,
+    "recipeYieldQuantity": 0,
+    "totalTimeSeconds": 2700
+   }
+  },
+  {
+   "id": 23,
+   "date": "2026-11-29",
+   "endDate": null,
+   "entryType": "lunch",
+   "title": "",
+   "text": "",
+   "recipeId": "id-tomato-soup",
+   "recipeScale": 1,
+   "recipe": {
+    "id": "id-tomato-soup",
+    "slug": "tomato-soup",
+    "name": "Tomato soup",
+    "image": "k-tomato-soup",
+    "recipeServings": 0,
+    "recipeYieldQuantity": 0,
+    "totalTimeSeconds": 2700
+   }
+  },
+  {
+   "id": 90,
+   "date": "2026-11-25",
+   "endDate": null,
+   "entryType": "side",
+   "title": "Eating out",
+   "text": "",
+   "recipeId": null,
+   "recipeScale": 1,
+   "recipe": null
+  },
+  {
+   "id": 91,
+   "date": "2026-12-30",
+   "endDate": null,
+   "entryType": "dinner",
+   "title": "",
+   "text": "",
+   "recipeId": "id-pancakes",
+   "recipeScale": 1,
+   "recipe": {
+    "id": "id-pancakes",
+    "slug": "pancakes",
+    "name": "Far away",
+    "image": "k-pancakes",
+    "recipeServings": 0,
+    "recipeYieldQuantity": 0,
+    "totalTimeSeconds": 2700
+   }
+  },
+  {
+   "id": 92,
+   "date": "2026-11-24",
+   "endDate": null,
+   "entryType": "dinner",
+   "title": "",
+   "text": "",
+   "recipeId": null,
+   "recipeScale": 1,
+   "recipe": null
+  }
+ ]
+}

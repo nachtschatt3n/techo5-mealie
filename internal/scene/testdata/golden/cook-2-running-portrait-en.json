@@ -1,0 +1,139 @@
+{
+ "type": "column",
+ "children": [
+  {
+   "type": "card",
+   "children": [
+    {
+     "type": "text",
+     "text": "Tomato soup",
+     "size": "title",
+     "align": "center",
+     "max_lines": 2
+    }
+   ],
+   "accent": "rules"
+  },
+  {
+   "type": "text",
+   "text": "Tomato soup",
+   "bold": true,
+   "max_lines": 1
+  },
+  {
+   "type": "row",
+   "children": [
+    {
+     "type": "stepper",
+     "id": "servings",
+     "size": "small",
+     "value": 4,
+     "min": 1,
+     "max": 16,
+     "step": 1,
+     "unit": "servings"
+    },
+    {
+     "type": "spacer",
+     "weight": 1
+    },
+    {
+     "type": "chip",
+     "id": "sheet",
+     "label": "Ingredients (3)"
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Step 2 of 3",
+   "size": "small",
+   "max_lines": 1
+  },
+  {
+   "type": "column",
+   "weight": 1,
+   "children": [
+    {
+     "type": "text",
+     "text": "Add the tomatoes and simmer for 20 minutes.",
+     "size": "title"
+    }
+   ]
+  },
+  {
+   "type": "row",
+   "id": "pills",
+   "children": [
+    {
+     "type": "row",
+     "id": "pill_0",
+     "weight": 1,
+     "children": [
+      {
+       "type": "chip",
+       "id": "timer_0",
+       "icon": "mdi:timer-outline",
+       "selected": true
+      },
+      {
+       "type": "progress",
+       "weight": 1,
+       "timer": "local:1"
+      },
+      {
+       "type": "spacer",
+       "weight": 3
+      }
+     ],
+     "spacing": "small"
+    }
+   ]
+  },
+  {
+   "type": "row",
+   "children": [
+    {
+     "type": "chip",
+     "id": "back",
+     "weight": 4,
+     "label": "Back"
+    },
+    {
+     "type": "dots",
+     "id": "step_dots",
+     "weight": 9.8,
+     "value": 2,
+     "count": 4
+    },
+    {
+     "type": "chip",
+     "id": "next",
+     "weight": 4,
+     "label": "Next",
+     "selected": true
+    }
+   ],
+   "spacing": "small"
+  }
+ ],
+ "spacing": "small",
+ "bar": [
+  {
+   "type": "chip",
+   "id": "view_shopping",
+   "label": "Shopping"
+  },
+  {
+   "type": "chip",
+   "id": "view_plan",
+   "label": "Plan"
+  },
+  {
+   "type": "chip",
+   "id": "view_cooking",
+   "label": "Cooking",
+   "selected": true
+  }
+ ]
+}

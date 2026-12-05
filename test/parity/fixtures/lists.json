@@ -1,0 +1,39 @@
+{
+ "page": 1,
+ "perPage": -1,
+ "total": 2,
+ "totalPages": 1,
+ "items": [
+  {
+   "id": "L1",
+   "name": "Weekly",
+   "createdAt": "2026-01-02T10:00:00",
+   "labelSettings": [
+    {
+     "labelId": "dairy",
+     "position": 1,
+     "label": {
+      "id": "dairy",
+      "name": "Dairy",
+      "color": "#2196f3"
+     }
+    },
+    {
+     "labelId": "produce",
+     "position": 0,
+     "label": {
+      "id": "produce",
+      "name": "Produce",
+      "color": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "L2",
+   "name": "Party",
+   "createdAt": "2026-02-01T10:00:00",
+   "labelSettings": []
+  }
+ ]
+}

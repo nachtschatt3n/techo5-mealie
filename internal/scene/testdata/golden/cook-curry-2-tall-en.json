@@ -1,0 +1,186 @@
+{
+ "type": "column",
+ "children": [
+  {
+   "type": "row",
+   "weight": 1,
+   "children": [
+    {
+     "type": "column",
+     "weight": 3,
+     "children": [
+      {
+       "type": "card",
+       "children": [
+        {
+         "type": "text",
+         "text": "Lentil curry",
+         "size": "title",
+         "align": "center",
+         "max_lines": 2
+        }
+       ],
+       "accent": "rules"
+      },
+      {
+       "type": "text",
+       "text": "Ingredients",
+       "size": "small",
+       "bold": true
+      },
+      {
+       "type": "stepper",
+       "id": "servings",
+       "size": "small",
+       "value": 4,
+       "min": 1,
+       "max": 16,
+       "step": 1,
+       "unit": "servings"
+      },
+      {
+       "type": "column",
+       "id": "ingredients",
+       "weight": 1,
+       "children": [
+        {
+         "type": "list",
+         "weight": 1,
+         "spacing": "small",
+         "sections": [
+          {
+           "items": [
+            {
+             "type": "text",
+             "text": "250 g red lentils",
+             "bold": true,
+             "max_lines": 2
+            },
+            {
+             "type": "text",
+             "text": "1 onion",
+             "max_lines": 2
+            },
+            {
+             "type": "text",
+             "text": "400 ml coconut milk",
+             "bold": true,
+             "max_lines": 2
+            },
+            {
+             "type": "text",
+             "text": "salt to taste",
+             "max_lines": 2
+            }
+           ]
+          },
+          {
+           "heading": "To serve",
+           "color": "amber",
+           "items": [
+            {
+             "type": "text",
+             "text": "1 lime",
+             "max_lines": 2
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       "spacing": "small"
+      }
+     ],
+     "spacing": "small"
+    },
+    {
+     "type": "column",
+     "weight": 5,
+     "children": [
+      {
+       "type": "text",
+       "text": "Step 2 of 3 · Simmer",
+       "size": "small",
+       "max_lines": 1
+      },
+      {
+       "type": "column",
+       "weight": 1,
+       "children": [
+        {
+         "type": "text",
+         "text": "Add the lentils and the coconut milk and simmer 20-25 Min.",
+         "size": "title"
+        }
+       ]
+      },
+      {
+       "type": "row",
+       "id": "pills",
+       "children": [
+        {
+         "type": "row",
+         "id": "pill_0",
+         "weight": 1,
+         "children": [
+          {
+           "type": "button",
+           "id": "timer_0",
+           "label": "20-25 Min.",
+           "icon": "mdi:play"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "row",
+       "children": [
+        {
+         "type": "chip",
+         "id": "back",
+         "weight": 4,
+         "label": "Back"
+        },
+        {
+         "type": "dots",
+         "id": "step_dots",
+         "weight": 5.6,
+         "value": 2,
+         "count": 4
+        },
+        {
+         "type": "chip",
+         "id": "next",
+         "weight": 4,
+         "label": "Next",
+         "selected": true
+        }
+       ],
+       "spacing": "small"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "spacing": "small",
+ "bar": [
+  {
+   "type": "chip",
+   "id": "view_shopping",
+   "label": "Shopping"
+  },
+  {
+   "type": "chip",
+   "id": "view_plan",
+   "label": "Plan"
+  },
+  {
+   "type": "chip",
+   "id": "view_cooking",
+   "label": "Cooking",
+   "selected": true
+  }
+ ]
+}

@@ -1,0 +1,122 @@
+{
+ "type": "column",
+ "children": [
+  {
+   "type": "row",
+   "weight": 1,
+   "children": [
+    {
+     "type": "column",
+     "weight": 5,
+     "children": [
+      {
+       "type": "card",
+       "children": [
+        {
+         "type": "text",
+         "text": "Tomato soup",
+         "size": "title",
+         "align": "center",
+         "max_lines": 2
+        }
+       ],
+       "accent": "rules"
+      },
+      {
+       "type": "stepper",
+       "id": "servings",
+       "size": "small",
+       "value": 4,
+       "min": 1,
+       "max": 16,
+       "step": 1,
+       "unit": "Portionen"
+      }
+     ],
+     "spacing": "small"
+    },
+    {
+     "type": "column",
+     "weight": 7,
+     "children": [
+      {
+       "type": "column",
+       "id": "ingredients",
+       "weight": 1,
+       "children": [
+        {
+         "type": "list",
+         "weight": 1,
+         "spacing": "small",
+         "sections": [
+          {
+           "items": [
+            {
+             "type": "text",
+             "text": "2 onions",
+             "max_lines": 2
+            },
+            {
+             "type": "text",
+             "text": "500 g tomatoes",
+             "max_lines": 2
+            },
+            {
+             "type": "text",
+             "text": "a pinch of salt",
+             "max_lines": 2
+            }
+           ]
+          },
+          {
+           "heading": "To serve",
+           "color": "amber",
+           "items": []
+          }
+         ]
+        }
+       ],
+       "spacing": "small"
+      },
+      {
+       "type": "row",
+       "children": [
+        {
+         "type": "spacer",
+         "weight": 11
+        },
+        {
+         "type": "chip",
+         "id": "next",
+         "weight": 3,
+         "label": "Start",
+         "selected": true
+        }
+       ]
+      }
+     ],
+     "spacing": "small"
+    }
+   ]
+  }
+ ],
+ "spacing": "small",
+ "bar": [
+  {
+   "type": "chip",
+   "id": "view_shopping",
+   "label": "Einkauf"
+  },
+  {
+   "type": "chip",
+   "id": "view_plan",
+   "label": "Plan"
+  },
+  {
+   "type": "chip",
+   "id": "view_cooking",
+   "label": "Kochen",
+   "selected": true
+  }
+ ]
+}

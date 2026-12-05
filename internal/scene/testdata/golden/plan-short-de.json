@@ -1,0 +1,514 @@
+{
+ "type": "column",
+ "children": [
+  {
+   "type": "row",
+   "weight": 1,
+   "children": [
+    {
+     "type": "card",
+     "weight": 1,
+     "children": [
+      {
+       "type": "text",
+       "text": "Heute",
+       "bold": true,
+       "max_lines": 1
+      },
+      {
+       "type": "list",
+       "spacing": "small",
+       "sections": [
+        {
+         "items": [
+          {
+           "type": "row",
+           "id": "plan_2",
+           "children": [
+            {
+             "type": "column",
+             "weight": 1,
+             "children": [
+              {
+               "type": "row",
+               "children": [
+                {
+                 "type": "text",
+                 "text": "Frühstück",
+                 "size": "small",
+                 "bold": true,
+                 "max_lines": 1
+                },
+                {
+                 "type": "text",
+                 "weight": 1,
+                 "text": "45 Min.",
+                 "size": "small",
+                 "align": "end",
+                 "max_lines": 1
+                }
+               ]
+              },
+              {
+               "type": "text",
+               "text": "Pancakes",
+               "max_lines": 2
+              }
+             ],
+             "spacing": "none"
+            },
+            {
+             "type": "text",
+             "text": "›"
+            }
+           ],
+           "icon": "mdi:silverware-fork-knife"
+          },
+          {
+           "type": "row",
+           "id": "plan_6",
+           "children": [
+            {
+             "type": "column",
+             "weight": 1,
+             "children": [
+              {
+               "type": "row",
+               "children": [
+                {
+                 "type": "text",
+                 "text": "Mittagessen",
+                 "size": "small",
+                 "bold": true,
+                 "max_lines": 1
+                },
+                {
+                 "type": "text",
+                 "weight": 1,
+                 "text": "45 Min.",
+                 "size": "small",
+                 "align": "end",
+                 "max_lines": 1
+                }
+               ]
+              },
+              {
+               "type": "text",
+               "text": "Tomato soup",
+               "max_lines": 2
+              }
+             ],
+             "spacing": "none"
+            },
+            {
+             "type": "text",
+             "text": "›"
+            }
+           ],
+           "icon": "mdi:silverware-fork-knife"
+          },
+          {
+           "type": "row",
+           "id": "plan_3",
+           "children": [
+            {
+             "type": "column",
+             "weight": 1,
+             "children": [
+              {
+               "type": "row",
+               "children": [
+                {
+                 "type": "text",
+                 "text": "Abendessen",
+                 "size": "small",
+                 "bold": true,
+                 "max_lines": 1
+                },
+                {
+                 "type": "text",
+                 "weight": 1,
+                 "text": "45 Min.",
+                 "size": "small",
+                 "align": "end",
+                 "max_lines": 1
+                }
+               ]
+              },
+              {
+               "type": "text",
+               "text": "Lentil curry",
+               "max_lines": 2
+              }
+             ],
+             "spacing": "none"
+            },
+            {
+             "type": "text",
+             "text": "›"
+            }
+           ],
+           "icon": "mdi:silverware-fork-knife"
+          },
+          {
+           "type": "row",
+           "id": "plan_4",
+           "children": [
+            {
+             "type": "column",
+             "weight": 1,
+             "children": [
+              {
+               "type": "row",
+               "children": [
+                {
+                 "type": "text",
+                 "text": "Snack",
+                 "size": "small",
+                 "bold": true,
+                 "max_lines": 1
+                },
+                {
+                 "type": "text",
+                 "weight": 1,
+                 "text": "45 Min.",
+                 "size": "small",
+                 "align": "end",
+                 "max_lines": 1
+                }
+               ]
+              },
+              {
+               "type": "text",
+               "text": "Pancakes",
+               "max_lines": 2
+              }
+             ],
+             "spacing": "none"
+            },
+            {
+             "type": "text",
+             "text": "›"
+            }
+           ],
+           "icon": "mdi:silverware-fork-knife"
+          },
+          {
+           "type": "row",
+           "id": "plan_5",
+           "children": [
+            {
+             "type": "column",
+             "weight": 1,
+             "children": [
+              {
+               "type": "row",
+               "children": [
+                {
+                 "type": "text",
+                 "text": "Dessert",
+                 "size": "small",
+                 "bold": true,
+                 "max_lines": 1
+                },
+                {
+                 "type": "text",
+                 "weight": 1,
+                 "text": "45 Min.",
+                 "size": "small",
+                 "align": "end",
+                 "max_lines": 1
+                }
+               ]
+              },
+              {
+               "type": "text",
+               "text": "Apple cake",
+               "max_lines": 2
+              }
+             ],
+             "spacing": "none"
+            },
+            {
+             "type": "text",
+             "text": "›"
+            }
+           ],
+           "icon": "mdi:silverware-fork-knife"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "spacing": "small",
+     "accent": "accent"
+    },
+    {
+     "type": "card",
+     "weight": 1,
+     "children": [
+      {
+       "type": "text",
+       "text": "Morgen",
+       "bold": true,
+       "max_lines": 1
+      },
+      {
+       "type": "list",
+       "spacing": "small",
+       "sections": [
+        {
+         "items": [
+          {
+           "type": "row",
+           "id": "plan_13",
+           "children": [
+            {
+             "type": "column",
+             "weight": 1,
+             "children": [
+              {
+               "type": "row",
+               "children": [
+                {
+                 "type": "text",
+                 "text": "Mittagessen",
+                 "size": "small",
+                 "bold": true,
+                 "max_lines": 1
+                },
+                {
+                 "type": "text",
+                 "weight": 1,
+                 "text": "45 Min.",
+                 "size": "small",
+                 "align": "end",
+                 "max_lines": 1
+                }
+               ]
+              },
+              {
+               "type": "text",
+               "text": "Tomato soup",
+               "max_lines": 2
+              }
+             ],
+             "spacing": "none"
+            },
+            {
+             "type": "text",
+             "text": "›"
+            }
+           ],
+           "icon": "mdi:silverware-fork-knife"
+          },
+          {
+           "type": "row",
+           "id": "plan_12",
+           "children": [
+            {
+             "type": "column",
+             "weight": 1,
+             "children": [
+              {
+               "type": "row",
+               "children": [
+                {
+                 "type": "text",
+                 "text": "Abendessen",
+                 "size": "small",
+                 "bold": true,
+                 "max_lines": 1
+                },
+                {
+                 "type": "text",
+                 "weight": 1,
+                 "text": "45 Min.",
+                 "size": "small",
+                 "align": "end",
+                 "max_lines": 1
+                }
+               ]
+              },
+              {
+               "type": "text",
+               "text": "Lentil curry with rice and a long name that wraps",
+               "max_lines": 2
+              }
+             ],
+             "spacing": "none"
+            },
+            {
+             "type": "text",
+             "text": "›"
+            }
+           ],
+           "icon": "mdi:silverware-fork-knife"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "spacing": "small",
+     "accent": "rules"
+    },
+    {
+     "type": "card",
+     "weight": 1,
+     "children": [
+      {
+       "type": "text",
+       "text": "Mi 25",
+       "bold": true,
+       "max_lines": 1
+      },
+      {
+       "type": "list",
+       "spacing": "small",
+       "sections": [
+        {
+         "items": [
+          {
+           "type": "row",
+           "id": "plan_15",
+           "children": [
+            {
+             "type": "column",
+             "weight": 1,
+             "children": [
+              {
+               "type": "row",
+               "children": [
+                {
+                 "type": "text",
+                 "text": "Mittagessen",
+                 "size": "small",
+                 "bold": true,
+                 "max_lines": 1
+                },
+                {
+                 "type": "text",
+                 "weight": 1,
+                 "text": "45 Min.",
+                 "size": "small",
+                 "align": "end",
+                 "max_lines": 1
+                }
+               ]
+              },
+              {
+               "type": "text",
+               "text": "Tomato soup",
+               "max_lines": 2
+              }
+             ],
+             "spacing": "none"
+            },
+            {
+             "type": "text",
+             "text": "›"
+            }
+           ],
+           "icon": "mdi:silverware-fork-knife"
+          },
+          {
+           "type": "row",
+           "id": "plan_14",
+           "children": [
+            {
+             "type": "column",
+             "weight": 1,
+             "children": [
+              {
+               "type": "row",
+               "children": [
+                {
+                 "type": "text",
+                 "text": "Abendessen",
+                 "size": "small",
+                 "bold": true,
+                 "max_lines": 1
+                },
+                {
+                 "type": "text",
+                 "weight": 1,
+                 "text": "45 Min.",
+                 "size": "small",
+                 "align": "end",
+                 "max_lines": 1
+                }
+               ]
+              },
+              {
+               "type": "text",
+               "text": "Lentil curry with rice and a long name that wraps",
+               "max_lines": 2
+              }
+             ],
+             "spacing": "none"
+            },
+            {
+             "type": "text",
+             "text": "›"
+            }
+           ],
+           "icon": "mdi:silverware-fork-knife"
+          },
+          {
+           "type": "row",
+           "children": [
+            {
+             "type": "column",
+             "weight": 1,
+             "children": [
+              {
+               "type": "row",
+               "children": [
+                {
+                 "type": "text",
+                 "text": "Beilage",
+                 "size": "small",
+                 "bold": true,
+                 "max_lines": 1
+                }
+               ]
+              },
+              {
+               "type": "text",
+               "text": "Eating out",
+               "max_lines": 2
+              }
+             ],
+             "spacing": "none"
+            }
+           ],
+           "icon": "mdi:note-text-outline"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "spacing": "small",
+     "accent": "rules"
+    }
+   ]
+  }
+ ],
+ "spacing": "small",
+ "bar": [
+  {
+   "type": "chip",
+   "id": "view_shopping",
+   "label": "Einkauf"
+  },
+  {
+   "type": "chip",
+   "id": "view_plan",
+   "label": "Plan",
+   "selected": true
+  }
+ ]
+}

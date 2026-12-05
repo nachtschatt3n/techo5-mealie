@@ -1,0 +1,64 @@
+{
+ "type": "column",
+ "children": [
+  {
+   "type": "list",
+   "weight": 1,
+   "sections": [
+    {
+     "items": [
+      {
+       "type": "row",
+       "children": [
+        {
+         "type": "text",
+         "text": "This recipe is no longer in Mealie"
+        }
+       ],
+       "icon": "mdi:silverware-fork-knife"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "row",
+   "children": [
+    {
+     "type": "spacer",
+     "weight": 5.5
+    },
+    {
+     "type": "chip",
+     "id": "finish",
+     "weight": 3,
+     "label": "Back",
+     "selected": true
+    },
+    {
+     "type": "spacer",
+     "weight": 5.5
+    }
+   ]
+  }
+ ],
+ "spacing": "small",
+ "bar": [
+  {
+   "type": "chip",
+   "id": "view_shopping",
+   "label": "Shopping"
+  },
+  {
+   "type": "chip",
+   "id": "view_plan",
+   "label": "Plan"
+  },
+  {
+   "type": "chip",
+   "id": "view_cooking",
+   "label": "Cooking",
+   "selected": true
+  }
+ ]
+}

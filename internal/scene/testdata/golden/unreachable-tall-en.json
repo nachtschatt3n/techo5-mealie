@@ -1,0 +1,52 @@
+{
+ "type": "column",
+ "children": [
+  {
+   "type": "list",
+   "weight": 1,
+   "sections": [
+    {
+     "items": [
+      {
+       "type": "row",
+       "children": [
+        {
+         "type": "text",
+         "text": "Mealie isn't reachable"
+        }
+       ],
+       "icon": "mdi:cloud-off-outline"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "row",
+   "children": [
+    {
+     "type": "spacer"
+    },
+    {
+     "type": "button",
+     "id": "retry",
+     "label": "Retry"
+    }
+   ]
+  }
+ ],
+ "spacing": "small",
+ "bar": [
+  {
+   "type": "chip",
+   "id": "view_shopping",
+   "label": "Shopping",
+   "selected": true
+  },
+  {
+   "type": "chip",
+   "id": "view_plan",
+   "label": "Plan"
+  }
+ ]
+}

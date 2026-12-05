@@ -1,0 +1,871 @@
+{
+ "type": "column",
+ "children": [
+  {
+   "type": "list",
+   "weight": 1,
+   "spacing": "small",
+   "sections": [
+    {
+     "heading": "This week",
+     "items": [
+      {
+       "type": "row",
+       "id": "plan_1",
+       "children": [
+        {
+         "type": "column",
+         "weight": 1,
+         "children": [
+          {
+           "type": "row",
+           "children": [
+            {
+             "type": "text",
+             "text": "Dinner",
+             "size": "small",
+             "bold": true,
+             "max_lines": 1
+            },
+            {
+             "type": "text",
+             "weight": 1,
+             "text": "45 min",
+             "size": "small",
+             "align": "end",
+             "max_lines": 1
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "text": "Apple cake",
+           "max_lines": 1
+          }
+         ],
+         "spacing": "none"
+        },
+        {
+         "type": "text",
+         "text": "›"
+        }
+       ],
+       "icon": "mdi:silverware-fork-knife"
+      }
+     ]
+    },
+    {
+     "heading": "Today, November 23",
+     "color": "accent",
+     "items": [
+      {
+       "type": "row",
+       "id": "plan_2",
+       "children": [
+        {
+         "type": "column",
+         "weight": 1,
+         "children": [
+          {
+           "type": "row",
+           "children": [
+            {
+             "type": "text",
+             "text": "Breakfast",
+             "size": "small",
+             "bold": true,
+             "max_lines": 1
+            },
+            {
+             "type": "text",
+             "weight": 1,
+             "text": "45 min",
+             "size": "small",
+             "align": "end",
+             "max_lines": 1
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "text": "Pancakes",
+           "max_lines": 1
+          }
+         ],
+         "spacing": "none"
+        },
+        {
+         "type": "text",
+         "text": "›"
+        }
+       ],
+       "icon": "mdi:silverware-fork-knife"
+      },
+      {
+       "type": "row",
+       "id": "plan_6",
+       "children": [
+        {
+         "type": "column",
+         "weight": 1,
+         "children": [
+          {
+           "type": "row",
+           "children": [
+            {
+             "type": "text",
+             "text": "Lunch",
+             "size": "small",
+             "bold": true,
+             "max_lines": 1
+            },
+            {
+             "type": "text",
+             "weight": 1,
+             "text": "45 min",
+             "size": "small",
+             "align": "end",
+             "max_lines": 1
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "text": "Tomato soup",
+           "max_lines": 1
+          }
+         ],
+         "spacing": "none"
+        },
+        {
+         "type": "text",
+         "text": "›"
+        }
+       ],
+       "icon": "mdi:silverware-fork-knife"
+      },
+      {
+       "type": "row",
+       "id": "plan_3",
+       "children": [
+        {
+         "type": "column",
+         "weight": 1,
+         "children": [
+          {
+           "type": "row",
+           "children": [
+            {
+             "type": "text",
+             "text": "Dinner",
+             "size": "small",
+             "bold": true,
+             "max_lines": 1
+            },
+            {
+             "type": "text",
+             "weight": 1,
+             "text": "45 min",
+             "size": "small",
+             "align": "end",
+             "max_lines": 1
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "text": "Lentil curry",
+           "max_lines": 1
+          }
+         ],
+         "spacing": "none"
+        },
+        {
+         "type": "text",
+         "text": "›"
+        }
+       ],
+       "icon": "mdi:silverware-fork-knife"
+      },
+      {
+       "type": "row",
+       "id": "plan_4",
+       "children": [
+        {
+         "type": "column",
+         "weight": 1,
+         "children": [
+          {
+           "type": "row",
+           "children": [
+            {
+             "type": "text",
+             "text": "Snack",
+             "size": "small",
+             "bold": true,
+             "max_lines": 1
+            },
+            {
+             "type": "text",
+             "weight": 1,
+             "text": "45 min",
+             "size": "small",
+             "align": "end",
+             "max_lines": 1
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "text": "Pancakes",
+           "max_lines": 1
+          }
+         ],
+         "spacing": "none"
+        },
+        {
+         "type": "text",
+         "text": "›"
+        }
+       ],
+       "icon": "mdi:silverware-fork-knife"
+      },
+      {
+       "type": "row",
+       "id": "plan_5",
+       "children": [
+        {
+         "type": "column",
+         "weight": 1,
+         "children": [
+          {
+           "type": "row",
+           "children": [
+            {
+             "type": "text",
+             "text": "Dessert",
+             "size": "small",
+             "bold": true,
+             "max_lines": 1
+            },
+            {
+             "type": "text",
+             "weight": 1,
+             "text": "45 min",
+             "size": "small",
+             "align": "end",
+             "max_lines": 1
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "text": "Apple cake",
+           "max_lines": 1
+          }
+         ],
+         "spacing": "none"
+        },
+        {
+         "type": "text",
+         "text": "›"
+        }
+       ],
+       "icon": "mdi:silverware-fork-knife"
+      }
+     ]
+    },
+    {
+     "heading": "Tomorrow, November 24",
+     "items": [
+      {
+       "type": "row",
+       "id": "plan_13",
+       "children": [
+        {
+         "type": "column",
+         "weight": 1,
+         "children": [
+          {
+           "type": "row",
+           "children": [
+            {
+             "type": "text",
+             "text": "Lunch",
+             "size": "small",
+             "bold": true,
+             "max_lines": 1
+            },
+            {
+             "type": "text",
+             "weight": 1,
+             "text": "45 min",
+             "size": "small",
+             "align": "end",
+             "max_lines": 1
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "text": "Tomato soup",
+           "max_lines": 1
+          }
+         ],
+         "spacing": "none"
+        },
+        {
+         "type": "text",
+         "text": "›"
+        }
+       ],
+       "icon": "mdi:silverware-fork-knife"
+      },
+      {
+       "type": "row",
+       "id": "plan_12",
+       "children": [
+        {
+         "type": "column",
+         "weight": 1,
+         "children": [
+          {
+           "type": "row",
+           "children": [
+            {
+             "type": "text",
+             "text": "Dinner",
+             "size": "small",
+             "bold": true,
+             "max_lines": 1
+            },
+            {
+             "type": "text",
+             "weight": 1,
+             "text": "45 min",
+             "size": "small",
+             "align": "end",
+             "max_lines": 1
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "text": "Lentil curry with rice and a long name that wraps",
+           "max_lines": 1
+          }
+         ],
+         "spacing": "none"
+        },
+        {
+         "type": "text",
+         "text": "›"
+        }
+       ],
+       "icon": "mdi:silverware-fork-knife"
+      }
+     ]
+    },
+    {
+     "heading": "Wednesday, November 25",
+     "items": [
+      {
+       "type": "row",
+       "id": "plan_15",
+       "children": [
+        {
+         "type": "column",
+         "weight": 1,
+         "children": [
+          {
+           "type": "row",
+           "children": [
+            {
+             "type": "text",
+             "text": "Lunch",
+             "size": "small",
+             "bold": true,
+             "max_lines": 1
+            },
+            {
+             "type": "text",
+             "weight": 1,
+             "text": "45 min",
+             "size": "small",
+             "align": "end",
+             "max_lines": 1
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "text": "Tomato soup",
+           "max_lines": 1
+          }
+         ],
+         "spacing": "none"
+        },
+        {
+         "type": "text",
+         "text": "›"
+        }
+       ],
+       "icon": "mdi:silverware-fork-knife"
+      },
+      {
+       "type": "row",
+       "id": "plan_14",
+       "children": [
+        {
+         "type": "column",
+         "weight": 1,
+         "children": [
+          {
+           "type": "row",
+           "children": [
+            {
+             "type": "text",
+             "text": "Dinner",
+             "size": "small",
+             "bold": true,
+             "max_lines": 1
+            },
+            {
+             "type": "text",
+             "weight": 1,
+             "text": "45 min",
+             "size": "small",
+             "align": "end",
+             "max_lines": 1
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "text": "Lentil curry with rice and a long name that wraps",
+           "max_lines": 1
+          }
+         ],
+         "spacing": "none"
+        },
+        {
+         "type": "text",
+         "text": "›"
+        }
+       ],
+       "icon": "mdi:silverware-fork-knife"
+      },
+      {
+       "type": "row",
+       "children": [
+        {
+         "type": "column",
+         "weight": 1,
+         "children": [
+          {
+           "type": "row",
+           "children": [
+            {
+             "type": "text",
+             "text": "Side",
+             "size": "small",
+             "bold": true,
+             "max_lines": 1
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "text": "Eating out",
+           "max_lines": 1
+          }
+         ],
+         "spacing": "none"
+        }
+       ],
+       "icon": "mdi:note-text-outline"
+      }
+     ]
+    },
+    {
+     "heading": "Thursday, November 26",
+     "items": [
+      {
+       "type": "row",
+       "id": "plan_17",
+       "children": [
+        {
+         "type": "column",
+         "weight": 1,
+         "children": [
+          {
+           "type": "row",
+           "children": [
+            {
+             "type": "text",
+             "text": "Lunch",
+             "size": "small",
+             "bold": true,
+             "max_lines": 1
+            },
+            {
+             "type": "text",
+             "weight": 1,
+             "text": "45 min",
+             "size": "small",
+             "align": "end",
+             "max_lines": 1
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "text": "Tomato soup",
+           "max_lines": 1
+          }
+         ],
+         "spacing": "none"
+        },
+        {
+         "type": "text",
+         "text": "›"
+        }
+       ],
+       "icon": "mdi:silverware-fork-knife"
+      },
+      {
+       "type": "row",
+       "id": "plan_16",
+       "children": [
+        {
+         "type": "column",
+         "weight": 1,
+         "children": [
+          {
+           "type": "row",
+           "children": [
+            {
+             "type": "text",
+             "text": "Dinner",
+             "size": "small",
+             "bold": true,
+             "max_lines": 1
+            },
+            {
+             "type": "text",
+             "weight": 1,
+             "text": "45 min",
+             "size": "small",
+             "align": "end",
+             "max_lines": 1
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "text": "Lentil curry with rice and a long name that wraps",
+           "max_lines": 1
+          }
+         ],
+         "spacing": "none"
+        },
+        {
+         "type": "text",
+         "text": "›"
+        }
+       ],
+       "icon": "mdi:silverware-fork-knife"
+      }
+     ]
+    },
+    {
+     "heading": "Friday, November 27",
+     "items": [
+      {
+       "type": "row",
+       "id": "plan_19",
+       "children": [
+        {
+         "type": "column",
+         "weight": 1,
+         "children": [
+          {
+           "type": "row",
+           "children": [
+            {
+             "type": "text",
+             "text": "Lunch",
+             "size": "small",
+             "bold": true,
+             "max_lines": 1
+            },
+            {
+             "type": "text",
+             "weight": 1,
+             "text": "45 min",
+             "size": "small",
+             "align": "end",
+             "max_lines": 1
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "text": "Tomato soup",
+           "max_lines": 1
+          }
+         ],
+         "spacing": "none"
+        },
+        {
+         "type": "text",
+         "text": "›"
+        }
+       ],
+       "icon": "mdi:silverware-fork-knife"
+      },
+      {
+       "type": "row",
+       "id": "plan_18",
+       "children": [
+        {
+         "type": "column",
+         "weight": 1,
+         "children": [
+          {
+           "type": "row",
+           "children": [
+            {
+             "type": "text",
+             "text": "Dinner",
+             "size": "small",
+             "bold": true,
+             "max_lines": 1
+            },
+            {
+             "type": "text",
+             "weight": 1,
+             "text": "45 min",
+             "size": "small",
+             "align": "end",
+             "max_lines": 1
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "text": "Lentil curry with rice and a long name that wraps",
+           "max_lines": 1
+          }
+         ],
+         "spacing": "none"
+        },
+        {
+         "type": "text",
+         "text": "›"
+        }
+       ],
+       "icon": "mdi:silverware-fork-knife"
+      }
+     ]
+    },
+    {
+     "heading": "Saturday, November 28",
+     "items": [
+      {
+       "type": "row",
+       "id": "plan_21",
+       "children": [
+        {
+         "type": "column",
+         "weight": 1,
+         "children": [
+          {
+           "type": "row",
+           "children": [
+            {
+             "type": "text",
+             "text": "Lunch",
+             "size": "small",
+             "bold": true,
+             "max_lines": 1
+            },
+            {
+             "type": "text",
+             "weight": 1,
+             "text": "45 min",
+             "size": "small",
+             "align": "end",
+             "max_lines": 1
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "text": "Tomato soup",
+           "max_lines": 1
+          }
+         ],
+         "spacing": "none"
+        },
+        {
+         "type": "text",
+         "text": "›"
+        }
+       ],
+       "icon": "mdi:silverware-fork-knife"
+      },
+      {
+       "type": "row",
+       "id": "plan_20",
+       "children": [
+        {
+         "type": "column",
+         "weight": 1,
+         "children": [
+          {
+           "type": "row",
+           "children": [
+            {
+             "type": "text",
+             "text": "Dinner",
+             "size": "small",
+             "bold": true,
+             "max_lines": 1
+            },
+            {
+             "type": "text",
+             "weight": 1,
+             "text": "45 min",
+             "size": "small",
+             "align": "end",
+             "max_lines": 1
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "text": "Lentil curry with rice and a long name that wraps",
+           "max_lines": 1
+          }
+         ],
+         "spacing": "none"
+        },
+        {
+         "type": "text",
+         "text": "›"
+        }
+       ],
+       "icon": "mdi:silverware-fork-knife"
+      }
+     ]
+    },
+    {
+     "heading": "Sunday, November 29",
+     "items": [
+      {
+       "type": "row",
+       "id": "plan_23",
+       "children": [
+        {
+         "type": "column",
+         "weight": 1,
+         "children": [
+          {
+           "type": "row",
+           "children": [
+            {
+             "type": "text",
+             "text": "Lunch",
+             "size": "small",
+             "bold": true,
+             "max_lines": 1
+            },
+            {
+             "type": "text",
+             "weight": 1,
+             "text": "45 min",
+             "size": "small",
+             "align": "end",
+             "max_lines": 1
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "text": "Tomato soup",
+           "max_lines": 1
+          }
+         ],
+         "spacing": "none"
+        },
+        {
+         "type": "text",
+         "text": "›"
+        }
+       ],
+       "icon": "mdi:silverware-fork-knife"
+      },
+      {
+       "type": "row",
+       "id": "plan_22",
+       "children": [
+        {
+         "type": "column",
+         "weight": 1,
+         "children": [
+          {
+           "type": "row",
+           "children": [
+            {
+             "type": "text",
+             "text": "Dinner",
+             "size": "small",
+             "bold": true,
+             "max_lines": 1
+            },
+            {
+             "type": "text",
+             "weight": 1,
+             "text": "45 min",
+             "size": "small",
+             "align": "end",
+             "max_lines": 1
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "text": "Lentil curry with rice and a long name that wraps",
+           "max_lines": 1
+          }
+         ],
+         "spacing": "none"
+        },
+        {
+         "type": "text",
+         "text": "›"
+        }
+       ],
+       "icon": "mdi:silverware-fork-knife"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "spacing": "small",
+ "bar": [
+  {
+   "type": "chip",
+   "id": "view_shopping",
+   "label": "Shopping"
+  },
+  {
+   "type": "chip",
+   "id": "view_plan",
+   "label": "Plan",
+   "selected": true
+  }
+ ]
+}

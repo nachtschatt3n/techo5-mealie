@@ -1,0 +1,98 @@
+{
+ "id": "id-soup",
+ "slug": "tomato-soup",
+ "name": "Tomato soup",
+ "description": "",
+ "image": "",
+ "recipeServings": 4,
+ "recipeYieldQuantity": 0,
+ "totalTimeSeconds": 2700,
+ "recipeIngredient": [
+  {
+   "referenceId": "a",
+   "title": null,
+   "quantity": 2,
+   "unit": null,
+   "food": {
+    "name": "onion",
+    "pluralName": "onions"
+   },
+   "note": "",
+   "display": "2 onions"
+  },
+  {
+   "referenceId": "b",
+   "title": null,
+   "quantity": 500,
+   "unit": {
+    "name": "gram",
+    "pluralName": "grams",
+    "abbreviation": "g",
+    "pluralAbbreviation": "g",
+    "useAbbreviation": true,
+    "fraction": false
+   },
+   "food": {
+    "name": "tomatoes",
+    "pluralName": null
+   },
+   "note": "",
+   "display": "500 g tomatoes"
+  },
+  {
+   "referenceId": "c",
+   "title": null,
+   "quantity": 1,
+   "unit": null,
+   "food": null,
+   "note": "",
+   "display": "a pinch of salt"
+  },
+  {
+   "referenceId": "d",
+   "title": "To serve",
+   "quantity": 0,
+   "unit": null,
+   "food": null,
+   "note": "",
+   "display": ""
+  }
+ ],
+ "recipeInstructions": [
+  {
+   "id": "",
+   "title": "",
+   "summary": "",
+   "text": "Fry the **onions** for 10 minutes.",
+   "ingredientReferences": [
+    {
+     "referenceId": "a"
+    },
+    {
+     "referenceId": "gone"
+    }
+   ],
+   "durationSeconds": null
+  },
+  {
+   "id": "",
+   "title": "",
+   "summary": "",
+   "text": "Add the tomatoes and simmer for 20 minutes.",
+   "ingredientReferences": [
+    {
+     "referenceId": "b"
+    }
+   ],
+   "durationSeconds": null
+  },
+  {
+   "id": "",
+   "title": "",
+   "summary": "",
+   "text": "Serve.",
+   "ingredientReferences": [],
+   "durationSeconds": null
+  }
+ ]
+}

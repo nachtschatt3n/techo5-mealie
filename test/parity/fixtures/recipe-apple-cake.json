@@ -1,0 +1,25 @@
+{
+ "id": "id-apple-cake",
+ "slug": "apple-cake",
+ "name": "Apple cake",
+ "description": "",
+ "image": "k-apple-cake",
+ "recipeServings": 8,
+ "recipeYieldQuantity": 0,
+ "totalTimeSeconds": 3600,
+ "recipeIngredient": [
+  {
+   "referenceId": "c1",
+   "title": null,
+   "quantity": 4,
+   "unit": null,
+   "food": {
+    "name": "apple",
+    "pluralName": "apples"
+   },
+   "note": "",
+   "display": "4 apples"
+  }
+ ],
+ "recipeInstructions": []
+}

@@ -1,0 +1,143 @@
+{
+ "type": "column",
+ "children": [
+  {
+   "type": "row",
+   "weight": 1,
+   "children": [
+    {
+     "type": "column",
+     "weight": 3,
+     "children": [
+      {
+       "type": "stepper",
+       "id": "servings",
+       "size": "small",
+       "value": 1.5,
+       "min": 0.5,
+       "max": 4,
+       "step": 0.5,
+       "unit": "x"
+      },
+      {
+       "type": "column",
+       "id": "ingredients",
+       "weight": 1,
+       "children": [
+        {
+         "type": "list",
+         "weight": 1,
+         "spacing": "small",
+         "sections": [
+          {
+           "items": [
+            {
+             "type": "text",
+             "text": "300 g flour",
+             "max_lines": 2
+            },
+            {
+             "type": "text",
+             "text": "3 eggs",
+             "max_lines": 2
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       "spacing": "small"
+      }
+     ],
+     "spacing": "small"
+    },
+    {
+     "type": "column",
+     "weight": 5,
+     "children": [
+      {
+       "type": "text",
+       "text": "Schritt 2 von 2",
+       "size": "small",
+       "max_lines": 1
+      },
+      {
+       "type": "column",
+       "weight": 1,
+       "children": [
+        {
+         "type": "text",
+         "text": "Fry each for 2 minutes a side."
+        }
+       ]
+      },
+      {
+       "type": "row",
+       "id": "pills",
+       "children": [
+        {
+         "type": "row",
+         "id": "pill_0",
+         "weight": 1,
+         "children": [
+          {
+           "type": "button",
+           "id": "timer_0",
+           "label": "4:00",
+           "icon": "mdi:play"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "row",
+       "children": [
+        {
+         "type": "chip",
+         "id": "back",
+         "weight": 4,
+         "label": "Zurück"
+        },
+        {
+         "type": "dots",
+         "id": "step_dots",
+         "weight": 5.6,
+         "value": 2,
+         "count": 3
+        },
+        {
+         "type": "chip",
+         "id": "next",
+         "weight": 4,
+         "label": "Fertig",
+         "selected": true
+        }
+       ],
+       "spacing": "small"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "spacing": "small",
+ "bar": [
+  {
+   "type": "chip",
+   "id": "view_shopping",
+   "label": "Einkauf"
+  },
+  {
+   "type": "chip",
+   "id": "view_plan",
+   "label": "Plan"
+  },
+  {
+   "type": "chip",
+   "id": "view_cooking",
+   "label": "Kochen",
+   "selected": true
+  }
+ ]
+}

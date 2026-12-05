@@ -1,0 +1,184 @@
+{
+ "type": "column",
+ "children": [
+  {
+   "type": "row",
+   "weight": 1,
+   "children": [
+    {
+     "type": "column",
+     "weight": 3,
+     "children": [
+      {
+       "type": "card",
+       "children": [
+        {
+         "type": "text",
+         "text": "Tomato soup",
+         "size": "title",
+         "align": "center",
+         "max_lines": 2
+        }
+       ],
+       "accent": "rules"
+      },
+      {
+       "type": "text",
+       "text": "Zutaten",
+       "size": "small",
+       "bold": true
+      },
+      {
+       "type": "stepper",
+       "id": "servings",
+       "size": "small",
+       "value": 4,
+       "min": 1,
+       "max": 16,
+       "step": 1,
+       "unit": "Portionen"
+      },
+      {
+       "type": "column",
+       "id": "ingredients",
+       "weight": 1,
+       "children": [
+        {
+         "type": "list",
+         "weight": 1,
+         "spacing": "small",
+         "sections": [
+          {
+           "items": [
+            {
+             "type": "text",
+             "text": "2 onions",
+             "max_lines": 2
+            },
+            {
+             "type": "text",
+             "text": "500 g tomatoes",
+             "bold": true,
+             "max_lines": 2
+            },
+            {
+             "type": "text",
+             "text": "a pinch of salt",
+             "max_lines": 2
+            }
+           ]
+          },
+          {
+           "heading": "To serve",
+           "color": "amber",
+           "items": []
+          }
+         ]
+        }
+       ],
+       "spacing": "small"
+      }
+     ],
+     "spacing": "small"
+    },
+    {
+     "type": "column",
+     "weight": 5,
+     "children": [
+      {
+       "type": "text",
+       "text": "Schritt 2 von 3",
+       "size": "small",
+       "max_lines": 1
+      },
+      {
+       "type": "column",
+       "weight": 1,
+       "children": [
+        {
+         "type": "text",
+         "text": "Add the tomatoes and simmer for 20 minutes.",
+         "size": "title"
+        }
+       ]
+      },
+      {
+       "type": "row",
+       "id": "pills",
+       "children": [
+        {
+         "type": "row",
+         "id": "pill_0",
+         "weight": 1,
+         "children": [
+          {
+           "type": "chip",
+           "id": "timer_0",
+           "icon": "mdi:timer-outline",
+           "selected": true
+          },
+          {
+           "type": "progress",
+           "weight": 1,
+           "timer": "local:1"
+          },
+          {
+           "type": "spacer",
+           "weight": 3
+          }
+         ],
+         "spacing": "small"
+        }
+       ]
+      },
+      {
+       "type": "row",
+       "children": [
+        {
+         "type": "chip",
+         "id": "back",
+         "weight": 4,
+         "label": "Zurück"
+        },
+        {
+         "type": "dots",
+         "id": "step_dots",
+         "weight": 5.6,
+         "value": 2,
+         "count": 4
+        },
+        {
+         "type": "chip",
+         "id": "next",
+         "weight": 4,
+         "label": "Weiter",
+         "selected": true
+        }
+       ],
+       "spacing": "small"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "spacing": "small",
+ "bar": [
+  {
+   "type": "chip",
+   "id": "view_shopping",
+   "label": "Einkauf"
+  },
+  {
+   "type": "chip",
+   "id": "view_plan",
+   "label": "Plan"
+  },
+  {
+   "type": "chip",
+   "id": "view_cooking",
+   "label": "Kochen",
+   "selected": true
+  }
+ ]
+}

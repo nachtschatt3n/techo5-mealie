@@ -1,0 +1,20 @@
+{"id":"techo5-mealie","version":"1.0.0","command":["techo5-mealie"],"ports":[],"root":false,"memory_mb":48,
+ "api":1,
+ "capabilities":["commands","timers","keepawake","settings","entities","screen"],
+ "commands":[
+  {"name":"show","args":{"page":{"type":"string","max":16,"required":true},
+                         "recipe":{"type":"string","max":200}}},
+  {"name":"step","args":{"step":{"type":"string","max":16,"required":true}}}],
+ "settings":{"fields":[
+  {"key":"address","label":"Mealie address","type":"string","max":200},
+  {"key":"token","label":"API token","type":"secret"},
+  {"key":"list","label":"Shopping list (name, empty = the first)","type":"string","max":100},
+  {"key":"keep_awake","label":"Keep the screen on while cooking","type":"bool"},
+  {"key":"card","label":"Show tonight's meal on the clock","type":"bool"},
+  {"key":"card_from","label":"Show it from (hour, 0-23; empty = 12)","type":"number","min":0,"max":23,"step":1},
+  {"key":"card_until","label":"Show it until (hour, 1-24; empty = 22; = from: all day)","type":"number","min":1,"max":24,"step":1},
+  {"key":"time_zone","label":"Time zone (e.g. Europe/Berlin; empty = the device's)","type":"string","max":64},
+  {"key":"clock","label":"Clock (auto = 24-hour unless the language says 12)","type":"select","options":["auto","24h","12h"]}],"test":true},
+ "entities":[
+  {"domain":"switch","id":"keep_awake","name":"Mealie keep the screen on","icon":"mdi:chef-hat"},
+  {"domain":"sensor","id":"shopping_list","name":"Mealie shopping list","icon":"mdi:cart-outline","text":true}]}

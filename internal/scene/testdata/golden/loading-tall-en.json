@@ -1,0 +1,39 @@
+{
+ "type": "column",
+ "children": [
+  {
+   "type": "list",
+   "weight": 1,
+   "sections": [
+    {
+     "items": [
+      {
+       "type": "row",
+       "children": [
+        {
+         "type": "text",
+         "text": "Loading…"
+        }
+       ],
+       "icon": "mdi:timer-sand"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "spacing": "small",
+ "bar": [
+  {
+   "type": "chip",
+   "id": "view_shopping",
+   "label": "Shopping",
+   "selected": true
+  },
+  {
+   "type": "chip",
+   "id": "view_plan",
+   "label": "Plan"
+  }
+ ]
+}

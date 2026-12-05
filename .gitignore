@@ -1,0 +1,5 @@
+/dist/
+/out/
+/bin/
+*.test
+.DS_Store

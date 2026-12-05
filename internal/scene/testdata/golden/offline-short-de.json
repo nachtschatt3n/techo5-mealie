@@ -1,0 +1,167 @@
+{
+ "type": "column",
+ "children": [
+  {
+   "type": "row",
+   "id": "hdr",
+   "children": [
+    {
+     "type": "chip",
+     "id": "list_next",
+     "label": "Weekly",
+     "icon": "mdi:chevron-down"
+    },
+    {
+     "type": "text",
+     "text": "5 zu kaufen",
+     "size": "small",
+     "max_lines": 1
+    },
+    {
+     "type": "text",
+     "weight": 1,
+     "text": "Stand 09:30",
+     "size": "small",
+     "align": "end",
+     "max_lines": 1
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "id": "offline",
+   "text": "Offline, Stand 09:30",
+   "size": "small",
+   "max_lines": 2
+  },
+  {
+   "type": "row",
+   "weight": 1,
+   "children": [
+    {
+     "type": "list",
+     "id": "shop_a",
+     "weight": 1,
+     "spacing": "small",
+     "sections": [
+      {
+       "items": [
+        {
+         "type": "row",
+         "id": "item_de4c8601eff2",
+         "children": [
+          {
+           "type": "text",
+           "text": "tape",
+           "max_lines": 1
+          }
+         ],
+         "icon": "mdi:checkbox-blank-outline"
+        }
+       ]
+      },
+      {
+       "heading": "Produce",
+       "color": "dim",
+       "items": [
+        {
+         "type": "row",
+         "id": "item_dc4c8601ec8c",
+         "children": [
+          {
+           "type": "text",
+           "text": "2 onions",
+           "max_lines": 1
+          }
+         ],
+         "icon": "mdi:checkbox-blank-outline"
+        },
+        {
+         "type": "row",
+         "id": "item_1407b54546da",
+         "children": [
+          {
+           "type": "text",
+           "text": "500 g tomatoes",
+           "max_lines": 1
+          }
+         ],
+         "icon": "mdi:checkbox-blank-outline"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "list",
+     "id": "shop_b",
+     "weight": 1,
+     "spacing": "small",
+     "sections": [
+      {
+       "heading": "Dairy",
+       "color": "sky",
+       "items": [
+        {
+         "type": "row",
+         "id": "item_df4c8601f1a5",
+         "children": [
+          {
+           "type": "text",
+           "text": "butter",
+           "max_lines": 1
+          }
+         ],
+         "icon": "mdi:checkbox-blank-outline"
+        },
+        {
+         "type": "row",
+         "id": "item_0607b54d8395",
+         "children": [
+          {
+           "type": "text",
+           "text": "1 l milk",
+           "max_lines": 1
+          }
+         ],
+         "icon": "mdi:checkbox-blank-outline"
+        }
+       ]
+      },
+      {
+       "color": "dim",
+       "items": [
+        {
+         "type": "row",
+         "id": "done_fold",
+         "children": [
+          {
+           "type": "text",
+           "text": "► Erledigt (1)",
+           "bold": true,
+           "max_lines": 1
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "spacing": "small",
+ "bar": [
+  {
+   "type": "chip",
+   "id": "view_shopping",
+   "label": "Einkauf",
+   "selected": true
+  },
+  {
+   "type": "chip",
+   "id": "view_plan",
+   "label": "Plan"
+  }
+ ]
+}

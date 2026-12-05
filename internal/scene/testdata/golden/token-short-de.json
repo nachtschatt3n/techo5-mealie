@@ -1,0 +1,39 @@
+{
+ "type": "column",
+ "children": [
+  {
+   "type": "list",
+   "weight": 1,
+   "sections": [
+    {
+     "items": [
+      {
+       "type": "row",
+       "children": [
+        {
+         "type": "text",
+         "text": "Mealie hat das Token abgelehnt. Prüfe es auf der Einrichtungsseite."
+        }
+       ],
+       "icon": "mdi:key-alert-outline"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "spacing": "small",
+ "bar": [
+  {
+   "type": "chip",
+   "id": "view_shopping",
+   "label": "Einkauf",
+   "selected": true
+  },
+  {
+   "type": "chip",
+   "id": "view_plan",
+   "label": "Plan"
+  }
+ ]
+}

@@ -1,0 +1,231 @@
+blueprint:
+  name: TECHO5 - Mealie add-on by voice
+  description: |-
+    Opens the Mealie add-on's page on the TECHO5 screen that heard you, and steps through a recipe on it, for a cook with floury hands. It calls `esphome.<device>_addon_command` with `addon: techo5-mealie`.
+
+    - <ha-icon icon="mdi:cart-outline"></ha-icon> **"Show the Mealie shopping list"**
+    - <ha-icon icon="mdi:calendar-week"></ha-icon> **"Show the meal plan"**
+    - <ha-icon icon="mdi:silverware-fork-knife"></ha-icon> **"What are we cooking today"** opens today's dinner, or the plan when nothing is planned
+    - <ha-icon icon="mdi:arrow-right-circle-outline"></ha-icon> **"Next step"**, **"previous step"** read the step out
+    - <ha-icon icon="mdi:numeric"></ha-icon> **"Go to step 3"** jumps to a step by its number
+    - <ha-icon icon="mdi:basket-outline"></ha-icon> **"Show the ingredients"** goes back to the overview
+    - <ha-icon icon="mdi:replay"></ha-icon> **"Repeat the step"** reads the step again
+    - <ha-icon icon="mdi:timer-outline"></ha-icon> **"Start the step timer"** starts the first timer the step names
+
+    <details><summary>Good to know</summary>
+
+    Every TECHO5 device with the Mealie add-on is covered by one automation (the guard looks for the device's add-on update entity titled "Mealie"), and the answer comes back on the device that heard it. The add-on answers in JSON text, read here with `from_json`. Do not run two automations for the same sentences at once: only one of them would answer.
+
+    </details>
+  domain: automation
+  author: nachtschatt3n
+  source_url: https://github.com/nachtschatt3n/techo5-mealie/blob/main/blueprints/automation/techo5_mealie_by_voice.yaml
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    shopping_sentences:
+      name: Shopping list sentences
+      description: What to say to see the shopping list.
+      default:
+        - "show [me] [the] mealie shopping list"
+        - "open [the] mealie shopping list"
+      selector:
+        text:
+          multiple: true
+    plan_sentences:
+      name: Meal plan sentences
+      description: What to say to see the meal plan.
+      default:
+        - "show [me] [the] meal plan"
+        - "what is on the meal plan"
+        - "what is planned for [this] week"
+      selector:
+        text:
+          multiple: true
+    today_sentences:
+      name: Today sentences
+      description: What to say to cook today's dinner.
+      default:
+        - "what are we cooking [today|tonight]"
+        - "what is for dinner [today|tonight]"
+        - "cook today's dinner"
+      selector:
+        text:
+          multiple: true
+    next_sentences:
+      name: Next step sentences
+      description: What to say to move on to the next step.
+      default:
+        - "next step"
+        - "go to the next step"
+      selector:
+        text:
+          multiple: true
+    back_sentences:
+      name: Previous step sentences
+      description: What to say to go back a step.
+      default:
+        - "previous step"
+        - "go back a step"
+      selector:
+        text:
+          multiple: true
+    timer_sentences:
+      name: Step timer sentences
+      description: What to say to start the timer of the step on the screen.
+      default:
+        - "start the step timer"
+        - "start the timer for this step"
+      selector:
+        text:
+          multiple: true
+    step_sentences:
+      name: Go to step sentences
+      description: What to say to jump to a step. The number is whatever follows "step" (or "Schritt"), as digits or as an English or German word from one to twenty. The answer is in English.
+      default:
+        - "[go to|to] step {n}"
+        - "[geh|gehe] zu Schritt {n}"
+        - "[zeig|zeige] [mir] Schritt {n}"
+      selector:
+        text:
+          multiple: true
+    ingredients_sentences:
+      name: Ingredients sentences
+      description: What to say to go back to the overview, where the ingredients are.
+      default:
+        - "show [me] [the] ingredients"
+        - "what are the ingredients"
+      selector:
+        text:
+          multiple: true
+    repeat_sentences:
+      name: Repeat the step sentences
+      description: What to say to hear the step again.
+      default:
+        - "repeat [the] step"
+        - "read [the] step [again]"
+      selector:
+        text:
+          multiple: true
+
+triggers:
+  - trigger: conversation
+    id: shopping
+    command: !input shopping_sentences
+  - trigger: conversation
+    id: plan
+    command: !input plan_sentences
+  - trigger: conversation
+    id: today
+    command: !input today_sentences
+  - trigger: conversation
+    id: next
+    command: !input next_sentences
+  - trigger: conversation
+    id: back
+    command: !input back_sentences
+  - trigger: conversation
+    id: step
+    command: !input step_sentences
+  - trigger: conversation
+    id: ingredients
+    command: !input ingredients_sentences
+  - trigger: conversation
+    id: repeat
+    command: !input repeat_sentences
+  - trigger: conversation
+    id: timer
+    command: !input timer_sentences
+# The guard asks whether the device that heard it has the Mealie add-on installed: the update entity the
+# daemon adds for each installed add-on carries the add-on's name from the catalog as its title ("Mealie",
+# or "Mealie: ..." while an update is stuck). The title comes from the device, so it stays when Home Assistant names the
+# entity another way (2026.11 builds ids from the device and entity names) or the user renames it.
+conditions:
+  - >-
+    {{ trigger.device_id is not none and
+       device_entities(trigger.device_id) | select('match', 'update[.]') | map('state_attr', 'title')
+       | select('string') | select('match', 'Mealie(:|$)') | list | count > 0 }}
+variables:
+  node: "{{ device_attr(trigger.device_id, 'name') | slugify }}"
+  step: >-
+    {%- if trigger.id == 'step' -%}
+      {%- set words = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7,
+                       'eight': 8, 'nine': 9, 'ten': 10, 'eleven': 11, 'twelve': 12, 'thirteen': 13,
+                       'fourteen': 14, 'fifteen': 15, 'sixteen': 16, 'seventeen': 17, 'eighteen': 18,
+                       'nineteen': 19, 'twenty': 20, 'first': 1, 'back': 'back', 'next': 'next',
+                       'eins': 1, 'ein': 1, 'erste': 1, 'ersten': 1, 'erster': 1, 'zwei': 2, 'drei': 3,
+                       'vier': 4, 'fünf': 5, 'sechs': 6, 'sieben': 7, 'acht': 8, 'neun': 9, 'zehn': 10,
+                       'elf': 11, 'zwölf': 12, 'dreizehn': 13, 'vierzehn': 14, 'fünfzehn': 15,
+                       'sechzehn': 16, 'siebzehn': 17, 'achtzehn': 18, 'neunzehn': 19, 'zwanzig': 20,
+                       'zurück': 'back', 'weiter': 'next'} -%}
+      {#- Speech to text writes "3", "3." or "three"; digits anywhere in the slot win, else its first word
+          after a "number". Umlauts are kept, so "fünf" and "zwölf" are found. -#}
+      {%- set raw = (trigger.slots.n | default('')) | string | lower | replace('.', ' ') | replace(',', ' ') -%}
+      {%- set digits = raw | regex_findall('[0-9]+') -%}
+      {%- set word = (raw.split() | reject('in', ['number', 'nummer', 'nr']) | list) + [''] -%}
+      {%- if digits -%}{{ digits[0] | int }}
+      {%- elif word[0] in words -%}{{ words[word[0]] }}
+      {%- endif -%}
+    {%- else -%}
+      {{ {'next': 'next', 'back': 'back', 'ingredients': 'overview', 'timer': 'timer', 'repeat': 'back'}[trigger.id] }}
+    {%- endif -%}
+actions:
+  - choose:
+      - conditions: "{{ trigger.id in ['shopping', 'plan', 'today'] }}"
+        sequence:
+          - action: "esphome.{{ node }}_addon_command"
+            data:
+              addon: techo5-mealie
+              command: show
+              args: "{{ {'page': trigger.id} | to_json }}"
+            response_variable: resp
+            continue_on_error: true
+          - variables:
+              shown: "{{ (resp.text | from_json) if resp is defined and resp.text is defined else none }}"
+          - choose:
+              - conditions: "{{ shown is none }}"
+                sequence:
+                  - set_conversation_response: "I could not open the Mealie page. Is Mealie set up on this device?"
+              - conditions: "{{ shown.page == 'cooking' }}"
+                sequence:
+                  - set_conversation_response: "Cooking {{ shown.title }}."
+              - conditions: "{{ trigger.id == 'today' }}"
+                sequence:
+                  - set_conversation_response: "Nothing is planned for today."
+            default:
+              - set_conversation_response: "Here is the {{ 'meal plan' if shown.page == 'plan' else 'shopping list' }}."
+      - conditions: "{{ step == '' }}"
+        sequence:
+          - set_conversation_response: "Which step?"
+    default:
+      - action: "esphome.{{ node }}_addon_command"
+        data:
+          addon: techo5-mealie
+          command: step
+          args: "{{ {'step': step | string} | to_json }}"
+        response_variable: resp
+        continue_on_error: true
+      # The add-on cannot repeat a step by itself, so go back one and forward again: the second answer is
+      # the step the cook was on. On the overview it lands on step 1.
+      - if: "{{ trigger.id == 'repeat' and resp is defined and resp.text is defined }}"
+        then:
+          - action: "esphome.{{ node }}_addon_command"
+            data:
+              addon: techo5-mealie
+              command: step
+              args: '{"step":"next"}'
+            response_variable: resp
+            continue_on_error: true
+      - variables:
+          moved: "{{ (resp.text | from_json) if resp is defined and resp.text is defined else none }}"
+      - set_conversation_response: >-
+          {%- if moved is none -%}
+            {%- if trigger.id == 'timer' -%}There is no timer to start.
+            {%- elif trigger.id == 'step' -%}I can't go to step {{ step }}.
+            {%- else -%}Nothing is being cooked on this device.
+            {%- endif -%}
+          {%- elif trigger.id == 'timer' -%}Timer started.
+          {%- elif moved.step | int(0) == 0 -%}Here are the ingredients.
+          {%- else -%}Step {{ moved.step }}: {{ moved.text }}
+          {%- endif -%}
+mode: queued

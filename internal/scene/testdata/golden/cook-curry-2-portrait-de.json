@@ -1,0 +1,144 @@
+{
+ "type": "column",
+ "children": [
+  {
+   "type": "card",
+   "children": [
+    {
+     "type": "text",
+     "text": "Lentil curry",
+     "size": "title",
+     "align": "center",
+     "max_lines": 2
+    }
+   ],
+   "accent": "rules"
+  },
+  {
+   "type": "text",
+   "text": "Lentil curry",
+   "bold": true,
+   "max_lines": 1
+  },
+  {
+   "type": "row",
+   "children": [
+    {
+     "type": "stepper",
+     "id": "servings",
+     "size": "small",
+     "value": 4,
+     "min": 1,
+     "max": 16,
+     "step": 1,
+     "unit": "Portionen"
+    },
+    {
+     "type": "spacer",
+     "weight": 1
+    },
+    {
+     "type": "chip",
+     "id": "sheet",
+     "label": "Zutaten (5)",
+     "selected": true
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Schritt 2 von 3 · Simmer",
+   "size": "small",
+   "max_lines": 1
+  },
+  {
+   "type": "list",
+   "weight": 1,
+   "spacing": "small",
+   "sections": [
+    {
+     "items": [
+      {
+       "type": "text",
+       "text": "250 g red lentils",
+       "bold": true,
+       "max_lines": 2
+      },
+      {
+       "type": "text",
+       "text": "1 onion",
+       "max_lines": 2
+      },
+      {
+       "type": "text",
+       "text": "400 ml coconut milk",
+       "bold": true,
+       "max_lines": 2
+      },
+      {
+       "type": "text",
+       "text": "salt to taste",
+       "max_lines": 2
+      }
+     ]
+    },
+    {
+     "heading": "To serve",
+     "color": "amber",
+     "items": [
+      {
+       "type": "text",
+       "text": "1 lime",
+       "max_lines": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "row",
+   "children": [
+    {
+     "type": "chip",
+     "id": "back",
+     "weight": 4,
+     "label": "Zurück"
+    },
+    {
+     "type": "dots",
+     "id": "step_dots",
+     "weight": 9.8,
+     "value": 2,
+     "count": 4
+    },
+    {
+     "type": "chip",
+     "id": "next",
+     "weight": 4,
+     "label": "Weiter",
+     "selected": true
+    }
+   ],
+   "spacing": "small"
+  }
+ ],
+ "spacing": "small",
+ "bar": [
+  {
+   "type": "chip",
+   "id": "view_shopping",
+   "label": "Einkauf"
+  },
+  {
+   "type": "chip",
+   "id": "view_plan",
+   "label": "Plan"
+  },
+  {
+   "type": "chip",
+   "id": "view_cooking",
+   "label": "Kochen",
+   "selected": true
+  }
+ ]
+}
