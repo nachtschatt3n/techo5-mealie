@@ -7,7 +7,9 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strings"
 	"testing"
+	"time"
 )
 
 // fakeNames stands in for the network's lookups: each call takes the next answer, the last one repeating.
@@ -124,5 +126,41 @@ func TestFailKindTellsLookupsApart(t *testing.T) {
 		if got := failKind(tc.err); got != tc.want {
 			t.Errorf("failKind(%v) = %q, want %q", tc.err, got, tc.want)
 		}
+	}
+}
+
+// An address that never answers gets its share of the time left, not all of it: the next one is
+// tried within the request's deadline.
+func TestDialMovesOnFromASilentAddress(t *testing.T) {
+	old := dialFloor
+	dialFloor = 50 * time.Millisecond
+	defer func() { dialFloor = old }()
+	var tried []string
+	dial := func(ctx context.Context, network, addr string) (net.Conn, error) {
+		tried = append(tried, addr)
+		if strings.HasPrefix(addr, "[2001:db8::1]") {
+			<-ctx.Done() // packets taken, nothing answered
+			return nil, ctx.Err()
+		}
+		c, _ := net.Pipe()
+		return c, nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	start := time.Now()
+	c, err := dialEach(ctx, "tcp", []string{"2001:db8::1", "192.0.2.7"}, "9000", dial)
+	if err != nil {
+		t.Fatalf("%v after %v, tried %v", err, time.Since(start), tried)
+	}
+	c.Close()
+	if took := time.Since(start); took > 900*time.Millisecond || len(tried) != 2 || tried[1] != "192.0.2.7:9000" {
+		t.Errorf("took %v, tried %v", took, tried)
+	}
+	// The last address has all that is left, and a deadline passed stops the tries.
+	ctx2, cancel2 := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	defer cancel2()
+	tried = nil
+	if _, err := dialEach(ctx2, "tcp", []string{"2001:db8::1", "2001:db8::1", "2001:db8::1"}, "9000", dial); err == nil || len(tried) > 3 {
+		t.Errorf("all silent: %v, tried %v", err, tried)
 	}
 }

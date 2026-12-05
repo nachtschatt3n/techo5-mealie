@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 	"unicode"
+	"unicode/utf8"
 )
 
 // Found is a time written in a step, with the words it was written in and how long it is.
@@ -63,9 +64,12 @@ const MaxDuration = 24 * time.Hour
 // ("10-15 Min.", "10 bis 15 Minuten") gives its lower bound, the text keeps the whole range. Anything over a
 // day is ignored, and so is a letter or digit running into either end ("Minutenlang", "Stundenplan"),
 // a bare "m" or "s", and anything that is not a time ("180 °C", "2 EL", "Step 1.").
+//
+// At most maxCandidates matches are looked at: a step names a handful of times, and a pasted text of
+// thousands ("1 min 1 min ...") costs no more than that.
 func Durations(text string) []Found {
 	var out []Found
-	for _, m := range stepTime.FindAllStringSubmatchIndex(text, -1) {
+	for _, m := range stepTime.FindAllStringSubmatchIndex(text, maxCandidates) {
 		start, end := m[2*iAll], m[2*iAll+1]
 		if start > 0 && wordRune(lastRune(text[:start])) || end < len(text) && wordRune(firstRune(text[end:])) {
 			continue
@@ -89,12 +93,20 @@ func Durations(text string) []Found {
 
 func wordRune(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) }
 
+// maxCandidates is how many matches Durations looks at, valid or not.
+const maxCandidates = 32
+
+// lastRune and firstRune decode one rune at the end or the start of s, not all of it: Durations asks for
+// them at every match.
 func lastRune(s string) rune {
-	r := []rune(s)
-	return r[len(r)-1]
+	r, _ := utf8.DecodeLastRuneInString(s)
+	return r
 }
 
-func firstRune(s string) rune { return []rune(s)[0] }
+func firstRune(s string) rune {
+	r, _ := utf8.DecodeRuneInString(s)
+	return r
+}
 
 func phraseDuration(p string) time.Duration {
 	switch {

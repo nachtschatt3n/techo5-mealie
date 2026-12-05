@@ -40,13 +40,14 @@ type rig struct {
 }
 
 type rigOpt struct {
-	fixtures fs.FS
-	settings map[string]any
-	family   string
-	w, h     int
-	version  string // the welcome's Device.Version
-	noColors bool   // the stand-in daemon refuses section colors, as v1.6.55 does
-	noLine   bool   // the stand-in daemon refuses a card's form, as one before the line card does
+	fixtures  fs.FS
+	settings  map[string]any
+	family    string
+	w, h      int
+	version   string // the welcome's Device.Version
+	noColors  bool   // the stand-in daemon refuses section colors, as v1.6.55 does
+	noLine    bool   // the stand-in daemon refuses a card's form, as one before the line card does
+	imageWait time.Duration
 }
 
 func newRig(t *testing.T, o rigOpt) *rig {
@@ -70,7 +71,7 @@ func newRig(t *testing.T, o rigOpt) *rig {
 	rec.NoColors = o.noColors
 	rec.NoCardLine = o.noLine
 	r := &rig{t: t, rec: rec, fake: fake, srv: srv, clk: clk, dir: t.TempDir()}
-	r.a = New(Options{Now: clk.Now, Loc: time.UTC, StateDir: r.dir,
+	r.a = New(Options{Now: clk.Now, Loc: time.UTC, StateDir: r.dir, ImageWait: o.imageWait,
 		Log: slog.New(slog.NewTextHandler(testWriter{t}, &slog.HandlerOptions{Level: slog.LevelWarn}))})
 	if o.settings == nil {
 		// The card all day (parity.Today is 09:30, before its default hours), so the tests of what it says

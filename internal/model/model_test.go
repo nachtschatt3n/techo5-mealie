@@ -702,3 +702,53 @@ func TestItemKeyOfTheScriptedRun(t *testing.T) {
 		t.Errorf("ItemKey(a) = %s: update test/fake/run.sh", got)
 	}
 }
+
+// A time zone set after the plan was fetched finds today's card and tonight's meal at once, in the new
+// zone's today, and fetches the plan again for it; a fetch started before the change lands after it
+// the same way.
+func TestTimeZoneChangeKeepsThePlansDays(t *testing.T) {
+	m, clk := setup(t)
+	clk.T = time.Date(2026, 11, 23, 12, 0, 0, 0, time.UTC)
+	m.SetShown(true)
+	m.SetView(model.Plan)
+	modeltest.Answer(m)
+	today := func() (int, bool) {
+		for _, c := range m.PlanCols() {
+			if c.Today {
+				return c.Date.Day(), true
+			}
+		}
+		return 0, false
+	}
+	zone := func(name string) *time.Location {
+		l, err := time.LoadLocation(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return l
+	}
+
+	m.SetLoc(zone("Europe/Berlin")) // 13:00 on the 23rd
+	if d, ok := today(); !ok || d != 23 {
+		t.Errorf("Berlin: today's card %d %v, want the 23rd", d, ok)
+	}
+	if e, ok := m.TonightFromPlan(); !ok || e.Name() != "Lentil curry" {
+		t.Errorf("Berlin: tonight %q %v, want Lentil curry", e.Name(), ok)
+	}
+	fs := m.Due()
+	if len(fs) != 1 || fs[0].Kind != model.FetchPlan {
+		t.Fatalf("Berlin: due %v, want the plan fetched again", fs)
+	}
+
+	// The fetch started in Berlin lands after a change to +14, where it is the 24th already.
+	m.SetLoc(zone("Pacific/Kiritimati")) // 02:00 on the 24th
+	modeltest.Reply(m, fs[0], nil)
+	if d, ok := today(); !ok || d != 24 {
+		t.Errorf("+14: today's card %d %v, want the 24th", d, ok)
+	}
+	for _, c := range m.PlanCols() {
+		if !c.Week && c.Date.Day() == 23 {
+			t.Errorf("+14: yesterday's card is still shown")
+		}
+	}
+}

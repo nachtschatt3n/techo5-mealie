@@ -170,9 +170,8 @@ func TestClientDoesNotFollowRedirectOfWrite(t *testing.T) {
 				puts.Add(1)
 				http.Redirect(w, r, "/api/households/shopping/items/", code)
 			case r.Method == http.MethodGet && r.URL.Path == "/api/households/shopping/items/"+l.Items[0].ID:
-				// The item read again before the write, failing so the list's copy goes: not a redirect
-				// followed.
-				http.Error(w, `{}`, http.StatusInternalServerError)
+				// The item read again before the write: not a redirect followed.
+				w.Write(l.Items[0].raw)
 			default:
 				gets.Add(1)
 				w.Write([]byte(`{"items":[]}`))
@@ -187,7 +186,11 @@ func TestClientDoesNotFollowRedirectOfWrite(t *testing.T) {
 	// A 307 keeps the method and the body, and is followed.
 	var got []map[string]any
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/api/households/shopping/items" {
+		switch r.URL.Path {
+		case "/api/households/shopping/items/" + l.Items[0].ID:
+			w.Write(l.Items[0].raw)
+			return
+		case "/api/households/shopping/items":
 			http.Redirect(w, r, "/api/households/shopping/items/", http.StatusTemporaryRedirect)
 			return
 		}
@@ -333,5 +336,54 @@ func TestNoSecretsInLogs(t *testing.T) {
 		if strings.Contains(log, bad) {
 			t.Errorf("the log holds %q:\n%s", bad, log)
 		}
+	}
+}
+
+// Check takes only Mealie's page of lists for a token that works: a sign-in page a proxy answers with
+// 200 on the same host, or JSON that is not the page, is ErrNotMealie.
+func TestCheckWantsMealiesAnswer(t *testing.T) {
+	status, body := 200, ""
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(status)
+		w.Write([]byte(body))
+	}))
+	defer srv.Close()
+	c := Client{URL: srv.URL, Token: "t"}
+	for _, tc := range []struct {
+		status int
+		body   string
+		want   error
+	}{
+		{200, `{"page":1,"perPage":1,"total":0,"totalPages":0,"items":[]}`, nil},
+		{200, `{"items":[{"id":"x"}]}`, nil},
+		{200, `<!doctype html><title>Sign in</title>`, ErrNotMealie},
+		{200, `{"status":"ok"}`, ErrNotMealie},
+		{200, `{"items":null}`, ErrNotMealie},
+		{401, `{"detail":"Could not validate credentials"}`, ErrToken},
+	} {
+		status, body = tc.status, tc.body
+		if err := c.Check(context.Background()); !errors.Is(err, tc.want) || (tc.want == nil && err != nil) {
+			t.Errorf("%d %s: %v, want %v", tc.status, tc.body, err, tc.want)
+		}
+	}
+}
+
+// An answer is read up to its limit and no further: one that ends at the limit is read, one past it
+// is ErrUnreadable even when what fits would read as JSON.
+func TestAnswerLimit(t *testing.T) {
+	body := ""
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(body))
+	}))
+	defer srv.Close()
+	c := Client{URL: srv.URL, Token: "t"}
+	var out map[string]any
+	body = `{"a":"0123456789"}` // 18 bytes
+	if err := c.do(context.Background(), http.MethodGet, "/x", nil, true, nil, &out, 18); err != nil {
+		t.Errorf("an answer of exactly the limit: %v", err)
+	}
+	body = `{"a":"0123456789"}         `
+	if err := c.do(context.Background(), http.MethodGet, "/x", nil, true, nil, &out, 18); !errors.Is(err, ErrUnreadable) {
+		t.Errorf("an answer past the limit: %v, want ErrUnreadable", err)
 	}
 }

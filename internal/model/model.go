@@ -228,6 +228,28 @@ func New(now func() time.Time, loc *time.Location, l layout.L) *Model {
 
 func (m *Model) now() time.Time { return m.Now().In(m.Loc) }
 
+// SetLoc puts the model in another time zone (the time_zone setting). The plan fetched is kept for the
+// days it was fetched for, now midnights of the new zone, so today's card and tonight's meal are found
+// at once, and it is fetched again for the new zone's today.
+func (m *Model) SetLoc(loc *time.Location) {
+	if loc == nil {
+		return
+	}
+	m.Loc = loc
+	if m.plan.feed.Loaded {
+		m.plan.data.From = sameDayIn(m.plan.data.From, loc)
+		m.plan.key = ""
+		m.plan.anchor(m, m.now())
+	}
+	m.plan.feed.refetch()
+}
+
+// sameDayIn is midnight in loc of t's calendar day, read in t's own zone.
+func sameDayIn(t time.Time, loc *time.Location) time.Time {
+	y, mo, d := t.Date()
+	return time.Date(y, mo, d, 0, 0, 0, 0, loc)
+}
+
 // Config is the settings in force.
 func (m *Model) Config() Config { return m.cfg }
 
@@ -357,6 +379,13 @@ func (m *Model) Debounce(id string) bool {
 	now := m.now()
 	if t, ok := m.bounce[id]; ok && now.Sub(t) < Bounce {
 		return true
+	}
+	// A tap long past is no wet finger's: let it go, so the ids of items and plan entries tapped over
+	// weeks of use are not kept.
+	for k, t := range m.bounce {
+		if now.Sub(t) >= Bounce {
+			delete(m.bounce, k)
+		}
 	}
 	m.bounce[id] = now
 	return false

@@ -86,6 +86,17 @@ func TestSetCheckedEchoesTheWholeItem(t *testing.T) {
 	var method, path, auth string
 	var sent []map[string]any
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			// The item read again just before the write, as the server has it.
+			for _, it := range l.Items {
+				if r.URL.Path == "/api/households/shopping/items/"+it.ID {
+					w.Write(it.raw)
+					return
+				}
+			}
+			http.NotFound(w, r)
+			return
+		}
 		method, path, auth = r.Method, r.URL.Path, r.Header.Get("Authorization")
 		b, _ := io.ReadAll(r.Body)
 		sent = nil
@@ -121,8 +132,8 @@ func TestSetCheckedEchoesTheWholeItem(t *testing.T) {
 }
 
 // A check sends the item as the server has it now: a change made on a phone since the list was read (2
-// eggs made 6) is kept, not put back. When that read fails the copy from the list goes; a 404 is an item
-// gone, and nothing is sent.
+// eggs made 6) is kept, not put back. When that read fails, or reads another item, nothing is sent; a 404
+// is an item gone.
 func TestSetCheckedSendsTheFreshItem(t *testing.T) {
 	var l List
 	if err := json.Unmarshal(fixture(t, "list.json"), &l); err != nil {
@@ -166,16 +177,19 @@ func TestSetCheckedSendsTheFreshItem(t *testing.T) {
 		t.Errorf("%d gets, sent %v\nwant %v", gets, sent, want)
 	}
 
-	// The read fails: the copy from the list is sent.
-	getStatus = http.StatusInternalServerError
-	if err := c.SetChecked(context.Background(), it, true); err != nil {
-		t.Fatal(err)
+	// The read fails: nothing is sent (the list's copy could put back what the phone changed), and the
+	// check fails so the cook tries it again.
+	getStatus, puts = http.StatusInternalServerError, 0
+	if err := c.SetChecked(context.Background(), it, true); err != ErrUnreachable || puts != 0 {
+		t.Errorf("after a failed read: %v, %d puts", err, puts)
 	}
-	var orig map[string]any
-	json.Unmarshal(it.raw, &orig)
-	orig["checked"] = true
-	if len(sent) != 1 || !reflect.DeepEqual(sent[0], orig) {
-		t.Errorf("after a failed read sent %v\nwant %v", sent, orig)
+	// The read answers another item: nothing is sent either.
+	getStatus, puts = http.StatusOK, 0
+	other := maps.Clone(fresh)
+	other["id"] = "someone-else"
+	freshBody, _ = json.Marshal(other)
+	if err := c.SetChecked(context.Background(), it, true); err != ErrUnreadable || puts != 0 {
+		t.Errorf("another item read back: %v, %d puts", err, puts)
 	}
 
 	// Gone: ErrNotFound, and no PUT.

@@ -1098,3 +1098,39 @@ func TestCookByFeatures(t *testing.T) {
 		t.Errorf("upright dots %+v", d)
 	}
 }
+
+// A recipe in a script of three bytes a character stays within api.MaxScene at every feature level: 80
+// ingredient lines of 160 characters beside a step of 8000, and a recipe of a thousand section headings
+// with no lines, are held to their byte budgets.
+func TestWideScriptRecipeBudget(t *testing.T) {
+	cjk := func(n int) string { return strings.Repeat("煮", n) }
+	for _, f := range []scene.Features{scene.Legacy, scene.V1664, scene.Full} {
+		for _, sc := range screens {
+			for _, name := range []string{"cook-0", "cook-2"} {
+				_, s := pageFor(t, name, sc.w, sc.h, "en", f)
+				var ls []model.Line
+				for i := range 80 {
+					ls = append(ls, model.Line{Text: cjk(160), Used: i%2 == 0})
+				}
+				s.Cook.Lines, s.Cook.Text, s.Cook.Sheet = ls, cjk(8000), true
+				b := scene.Adapt(scene.PageFor(s, "en", f), f)
+				invariants(t, b)
+				if !hosttest.Has(b, "more") {
+					t.Errorf("%s %s: 80 wide lines and no \"+N more\"", sc.name, name)
+				}
+
+				var heads []model.Line
+				for i := range 1000 {
+					heads = append(heads, model.Line{Section: fmt.Sprintf("%s %d", cjk(30), i)})
+				}
+				heads = append(heads, model.Line{Text: "1 onion"})
+				s.Cook.Lines, s.Cook.Text = heads, "Stir."
+				b = scene.Adapt(scene.PageFor(s, "en", f), f)
+				invariants(t, b)
+				if !hosttest.Has(b, "1 onion") {
+					t.Errorf("%s %s: the line after a thousand headings is lost", sc.name, name)
+				}
+			}
+		}
+	}
+}

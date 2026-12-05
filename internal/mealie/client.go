@@ -37,6 +37,9 @@ var (
 	ErrNotFound = errors.New("mealie does not have that")
 	// ErrUnreadable is an answer this device could not read.
 	ErrUnreadable = errors.New("mealie sent something this device could not read")
+	// ErrNotMealie is an answer with the token that is not Mealie's (Check): a sign-in page of a proxy
+	// in front of it, say.
+	ErrNotMealie = errors.New("the answer is not mealie's")
 	// ErrUseHTTPS is an http address the server answered with a redirect to https. The request is not
 	// sent again, since the token would go out over a connection that was never meant to carry it.
 	ErrUseHTTPS = errors.New("mealie wants the https address")
@@ -121,10 +124,15 @@ func (c Client) do(ctx context.Context, method, path string, q url.Values, auth 
 		return ErrUnreachable
 	}
 	defer resp.Body.Close()
-	raw, err := io.ReadAll(io.LimitReader(resp.Body, most))
+	// One byte past the limit is read, so an answer longer than it is told from one that ends there.
+	raw, err := io.ReadAll(io.LimitReader(resp.Body, most+1))
 	if err != nil {
 		slog.Warn("mealie: an answer that stopped", "method", method, "path", path, "kind", failKind(err))
 		return ErrUnreachable
+	}
+	if int64(len(raw)) > most {
+		slog.Warn("mealie: an answer too long to read", "method", method, "path", path, "most", most)
+		return ErrUnreadable
 	}
 	switch {
 	case resp.StatusCode >= 200 && resp.StatusCode < 300:

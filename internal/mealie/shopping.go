@@ -3,7 +3,6 @@ package mealie
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"net/http"
 	"net/url"
 	"sort"
@@ -113,24 +112,24 @@ func (c Client) List(ctx context.Context, id string) (List, error) {
 
 // SetChecked checks or unchecks an item. The body is the item as the server has it now, read again just
 // before, with only "checked" changed: the list is polled every 30 s, and sending the copy from then
-// would put back an amount changed on a phone since. When that read fails the copy from the list goes;
-// ErrNotFound is an item no longer there. The server may merge an unchecked item into an identical one,
-// so the caller reads the list again afterward instead of trusting its own copy.
+// would put back an amount changed on a phone since. When that read fails nothing is sent and its error
+// is returned (the check is tried again by the cook, with a fresh read): a PUT of the old copy could undo
+// that change. ErrNotFound is an item no longer there. The server may merge an unchecked item into an
+// identical one, so the caller reads the list again afterward instead of trusting its own copy.
 func (c Client) SetChecked(ctx context.Context, it Item, checked bool) error {
-	if len(it.raw) == 0 {
-		// An item built by hand has no stored form, and a minimal body would clobber the real one.
+	if len(it.raw) == 0 || it.ID == "" {
+		// An item built by hand has no stored form, and a minimal body would clobber the real one; one
+		// without an id cannot be read again.
 		return ErrUnreadable
 	}
-	raw := it.raw
-	if it.ID != "" {
-		var fresh Item
-		switch err := c.get(ctx, "/api/households/shopping/items/"+url.PathEscape(it.ID), nil, &fresh); {
-		case errors.Is(err, ErrNotFound):
-			return ErrNotFound
-		case err == nil && fresh.ID == it.ID:
-			raw = fresh.raw
-		}
+	var fresh Item
+	if err := c.get(ctx, "/api/households/shopping/items/"+url.PathEscape(it.ID), nil, &fresh); err != nil {
+		return err
 	}
+	if fresh.ID != it.ID || len(fresh.raw) == 0 {
+		return ErrUnreadable
+	}
+	raw := fresh.raw
 	var obj map[string]json.RawMessage
 	if err := json.Unmarshal(raw, &obj); err != nil {
 		return ErrUnreadable

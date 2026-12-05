@@ -165,7 +165,9 @@ func (m *Model) PlanDone(f Fetch, entries []mealie.Entry, err error) {
 	if err != nil {
 		return
 	}
-	m.plan.data = BuildPlan(f.Client, f.From, entries)
+	// The days asked for, in the zone the model is in now: a fetch started before a time zone change
+	// lands after it.
+	m.plan.data = BuildPlan(f.Client, sameDayIn(f.From, m.Loc), entries)
 	m.plan.day = dayKey(f.From)
 	m.plan.anchor(m, now)
 	m.plan.clamp(m)

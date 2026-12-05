@@ -1,6 +1,7 @@
 package mealie
 
 import (
+	"strings"
 	"testing"
 	"time"
 )
@@ -94,5 +95,22 @@ func TestDurationsSeveralAndAtMostThree(t *testing.T) {
 	got = Durations("zwei Stunden, danach 30 Sek.")
 	if len(got) != 2 || got[0].D != 120*time.Minute || got[1].D != 30*time.Second {
 		t.Errorf("got %+v", got)
+	}
+}
+
+// A step of pasted text with thousands of times costs about what a short one does: Durations looks at a
+// bounded number of matches and reads one rune either side of each, not the text before it.
+func TestDurationsOnAHugeStep(t *testing.T) {
+	huge := strings.Repeat("1 min ", 100_000) // 600 KB
+	allocs := testing.AllocsPerRun(3, func() { Durations(huge) })
+	if got := Durations(huge); len(got) != 3 || got[0].D != time.Minute {
+		t.Fatalf("Durations = %v, want three of a minute", got)
+	}
+	if allocs > 2000 {
+		t.Errorf("%.0f allocations for a 600 KB step", allocs)
+	}
+	// Runes either side are still seen whole: "Minutenlang" is no time, "ä" before a number is a word.
+	if got := Durations("zehn Minutenlang, ä5 Minuten, über 5 Minuten"); len(got) != 1 || got[0].D != 5*time.Minute {
+		t.Errorf("Durations = %v, want one of 5 minutes", got)
 	}
 }

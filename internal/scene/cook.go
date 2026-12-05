@@ -82,9 +82,18 @@ func notScaled(c model.CookSnap, lang string) []api.Block {
 // MaxIngredientLines is the most ingredient lines a page lists, the rest a "+N more" line, and
 // MaxIngredientText the most characters of one (two lines show fewer): a recipe of hundreds of lines
 // keeps the page well under the host's api.MaxBlocks and api.MaxScene.
+//
+// MaxIngredientBytes and MaxStepBytes hold the ingredients' and a step's words to bytes as well: 80
+// lines of 160 characters is 13 KB in English but three times that in Chinese or Japanese, and with a
+// long step's 8000 characters beside it would be over the 64 KB a scene may be. MaxIngredientSections is
+// the most section headings the list has (a recipe of hundreds of headings and no lines would pass the
+// line count).
 const (
-	MaxIngredientLines = 80
-	MaxIngredientText  = 160
+	MaxIngredientLines    = 80
+	MaxIngredientText     = 160
+	MaxIngredientBytes    = 16 << 10
+	MaxIngredientSections = 20
+	MaxStepBytes          = 16 << 10
 )
 
 // IngredientList is the ingredients, all of them in the recipe's order under its own sections (amber
@@ -93,19 +102,33 @@ const (
 // MaxIngredientLines, "+N more".
 func IngredientList(c model.CookSnap, lang string) api.Block {
 	secs := []api.Section{{Items: []api.Block{}}}
-	shown, total := 0, countLines(c)
+	shown, total, size := 0, countLines(c), 0
 	for _, l := range c.Lines {
-		if l.Text != "" && shown >= MaxIngredientLines {
+		var line string
+		if l.Text != "" {
+			line = cut(l.Text, MaxIngredientText)
+		}
+		if l.Text != "" && (shown >= MaxIngredientLines || size+len(line) > MaxIngredientBytes) {
 			last := &secs[len(secs)-1]
 			last.Items = append(last.Items, lines(Text(text.T(lang, "addon_more_n", total-shown), api.SizeSmall), 1))
 			break
 		}
 		if l.Section != "" {
-			secs = append(secs, api.Section{Heading: Heading(l.Section), Color: "amber", Items: []api.Block{}})
+			h := Heading(l.Section)
+			switch last := &secs[len(secs)-1]; {
+			case len(secs) > 1 && len(last.Items) == 0:
+				// A heading with no line under it gives way to the next.
+				size += len(h) - len(last.Heading)
+				last.Heading = h
+			case len(secs) <= MaxIngredientSections:
+				size += len(h)
+				secs = append(secs, api.Section{Heading: h, Color: "amber", Items: []api.Block{}})
+			}
 		}
 		if l.Text != "" {
 			shown++
-			t := lines(Text(cut(l.Text, MaxIngredientText), api.SizeBody), 2)
+			size += len(line)
+			t := lines(Text(line, api.SizeBody), 2)
 			t.Bold = l.Used
 			secs[len(secs)-1].Items = append(secs[len(secs)-1].Items, t)
 		}
@@ -376,8 +399,10 @@ const MaxStepTexts = 8
 // holds at most api.MaxText characters, and a step that is several paragraphs (an imported recipe's) would
 // lose its tail behind an ellipsis. Each block ends at a paragraph's end when one is in reach, else after
 // a sentence, else at a space; past MaxStepTexts blocks the last is cut.
+//
+// The words are held to MaxStepBytes first, cut at a character with "…".
 func StepWords(words, size string) []api.Block {
-	rest := strings.TrimSpace(text.Clean(words, true))
+	rest := cutBytes(strings.TrimSpace(text.Clean(words, true)), MaxStepBytes)
 	var out []api.Block
 	for len(out) < MaxStepTexts-1 && utf8.RuneCountInString(rest) > api.MaxText {
 		chunk, tail := splitWords(rest, api.MaxText)
@@ -417,3 +442,16 @@ func countLines(c model.CookSnap) int {
 }
 
 func trimSpace(s string) string { return strings.TrimSpace(s) }
+
+// cutBytes is s held to n bytes, cut after a whole character and ended in "…" when it was longer.
+func cutBytes(s string, n int) string {
+	if len(s) <= n {
+		return s
+	}
+	const ell = "…"
+	end := n - len(ell)
+	for end > 0 && !utf8.RuneStart(s[end]) {
+		end--
+	}
+	return strings.TrimSpace(s[:end]) + ell
+}

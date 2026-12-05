@@ -105,7 +105,7 @@ func (a *App) show(page, recipe string, reply func(bool, string)) {
 		open()
 		pick := m.ListPick()
 		fallback := text.T(a.lang, "meals_shopping_list")
-		a.spawn(func() func() {
+		a.spawnFor(conn, func() func() {
 			ctx, cancel := a.ctx(a.opt.CommandWait)
 			defer cancel()
 			lists, err := cl.Lists(ctx)
@@ -124,7 +124,7 @@ func (a *App) show(page, recipe string, reply func(bool, string)) {
 		open()
 		answer(ShowAnswer{Page: "plan"})
 	case "recipe":
-		a.spawn(func() func() {
+		a.spawnFor(conn, func() func() {
 			ctx, cancel := a.ctx(a.opt.CommandWait)
 			defer cancel()
 			r, err := cl.Recipe(ctx, recipe)
@@ -160,7 +160,7 @@ func (a *App) show(page, recipe string, reply func(bool, string)) {
 				answer(ShowAnswer{Page: "cooking", Title: c.Recipe.Name})
 				return
 			}
-			a.spawn(func() func() {
+			a.spawnFor(conn, func() func() {
 				ctx, cancel := a.ctx(a.opt.CommandWait)
 				defer cancel()
 				r, err := cl.Recipe(ctx, slug)
@@ -176,7 +176,7 @@ func (a *App) show(page, recipe string, reply func(bool, string)) {
 		fallthrough
 	case "today":
 		now := a.now().In(a.opt.Loc)
-		a.spawn(func() func() {
+		a.spawnFor(conn, func() func() {
 			ctx, cancel := a.ctx(a.opt.CommandWait)
 			defer cancel()
 			entries, err := cl.Plan(ctx, now, now, false)
@@ -312,7 +312,8 @@ func (a *App) test(t api.SettingsTest) {
 		token = a.m.Config().Token // an empty secret is the one saved
 	}
 	addr := str("address")
-	a.spawn(func() func() {
+	// The reply is dropped when the connection has ended meanwhile: its call is not the new daemon's.
+	a.spawnFor(a.conn, func() func() {
 		ok, words := Status(context.Background(), addr, token)
 		return func() {
 			ctx, cancel := a.ctx(2 * time.Second)
@@ -354,6 +355,8 @@ func Status(ctx context.Context, addr, token string) (bool, string) {
 	switch err := c.Check(ctx); {
 	case errorsIs(err, mealie.ErrToken):
 		return false, "reachable, but it refused the token"
+	case errorsIs(err, mealie.ErrNotMealie):
+		return false, "reachable, but with the token it answers with something else than Mealie (a sign-in page in front of it?)"
 	case errorsIs(err, mealie.ErrUseHTTPS):
 		return false, "use the https address"
 	case err != nil:

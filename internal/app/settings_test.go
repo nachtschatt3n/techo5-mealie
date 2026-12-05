@@ -1,10 +1,17 @@
 package app
 
 import (
+	"context"
 	"io"
 	"log/slog"
+	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
+
+	api "github.com/HuskerMinion/techo5/echod/pkg/addonapi"
 
 	"github.com/nachtschatt3n/techo5-mealie/internal/model"
 )
@@ -66,4 +73,47 @@ func redacted(c model.Config) model.Config {
 		c.Token = "(set)"
 	}
 	return c
+}
+
+// The setup page's Test tells a sign-in page in front of Mealie from a token that works.
+func TestStatusSeesASignInPage(t *testing.T) {
+	signIn := true
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.URL.Path == "/api/app/about":
+			w.Write([]byte(`{"version":"v3.30.0"}`))
+		case signIn:
+			w.Write([]byte(`<!doctype html><title>Sign in</title>`))
+		default:
+			w.Write([]byte(`{"items":[]}`))
+		}
+	}))
+	defer srv.Close()
+	if ok, words := Status(context.Background(), srv.URL, "t"); ok || !strings.Contains(words, "sign-in page") || utf8.RuneCountInString(words) > api.MaxTestAnswer {
+		t.Errorf("behind a sign-in page: %v %q", ok, words)
+	}
+	signIn = false
+	if ok, words := Status(context.Background(), srv.URL, "t"); !ok || words != "Mealie 3.30.0, signed in" {
+		t.Errorf("signed in: %v %q", ok, words)
+	}
+}
+
+// A page the device would refuse is logged once, not at every render, for as long as the reason is the
+// same, and again once it was set in between.
+func TestRefusalLoggedOnce(t *testing.T) {
+	var log strings.Builder
+	a := New(Options{Loc: time.UTC, Log: slog.New(slog.NewTextHandler(&log, nil))})
+	err := api.Errorf(api.CodeTooLarge, "a scene is at most 65536 bytes")
+	for range 5 {
+		a.refused(api.OnPage, "mealie: a page the device would refuse, the last kept", err)
+	}
+	a.refused(api.OnCard, "mealie: a card the device would refuse", err)
+	if n := strings.Count(log.String(), "would refuse"); n != 2 {
+		t.Errorf("%d log lines for five refusals of the page and one of the card, want 2:\n%s", n, log.String())
+	}
+	delete(a.refusals, api.OnPage) // set in between
+	a.refused(api.OnPage, "mealie: a page the device would refuse, the last kept", err)
+	if n := strings.Count(log.String(), "would refuse"); n != 3 {
+		t.Errorf("%d log lines after the page was set and refused again, want 3", n)
+	}
 }

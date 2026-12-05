@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"time"
 
 	"github.com/nachtschatt3n/techo5-mealie/internal/images"
@@ -33,6 +34,13 @@ func (a *App) syncImages() {
 			}
 		}
 		a.evictThumbs(wanted)
+		// A thumbnail that failed and is not wanted now is forgotten once its wait is over: with a plan
+		// whose photos all fail, swiping on would keep one for every recipe it ever showed.
+		for url, t := range a.thumbs {
+			if !wanted[url] && !t.held && !t.busy && now.Sub(t.failed) >= ThumbRetry {
+				delete(a.thumbs, url)
+			}
+		}
 	}
 
 	url, fallback := a.m.PhotoWanted()
@@ -89,15 +97,30 @@ func (a *App) evictThumbs(wanted map[string]bool) {
 	}
 }
 
+// image fetches the picture at url and prepares it for a box of w by h, one picture at a time for the
+// whole add-on: a download is up to 8 MB and its decoding up to images.MaxPixels, and a few swipes
+// through the plan start a worker for every thumbnail they pass. Waiting for its turn counts against
+// ctx, so a worker for a page long gone gives up instead of fetching.
+func (a *App) image(ctx context.Context, url string, w, h int) ([]byte, error) {
+	select {
+	case a.imageSlot <- struct{}{}:
+		defer func() { <-a.imageSlot }()
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
+	b, err := images.Fetch(ctx, url)
+	if err != nil {
+		return nil, err
+	}
+	return images.Prepare(b, w, h)
+}
+
 func (a *App) putThumb(url string, t *thumb) {
 	t.busy = true
 	a.spawn(func() func() {
-		ctx, cancel := a.ctx(15 * time.Second)
+		ctx, cancel := a.ctx(a.opt.ImageWait)
 		defer cancel()
-		b, err := images.Fetch(ctx, url)
-		if err == nil {
-			b, err = images.Prepare(b, images.ThumbSize, images.ThumbSize)
-		}
+		b, err := a.image(ctx, url, images.ThumbSize, images.ThumbSize)
 		return func() {
 			t.busy = false
 			if err == nil && a.thumbs[url] == t {
@@ -122,14 +145,11 @@ func (a *App) putPhoto(url, fallback string) {
 	a.photoBusy = true
 	l := a.m.Layout
 	a.spawn(func() func() {
-		ctx, cancel := a.ctx(15 * time.Second)
-		defer cancel()
+		// Each try has its own ImageWait: an original that runs out of time leaves the smaller one its own.
 		get := func(u string) ([]byte, error) {
-			b, err := images.Fetch(ctx, u)
-			if err == nil {
-				b, err = images.Prepare(b, l.PhotoW, l.PhotoH)
-			}
-			return b, err
+			ctx, cancel := a.ctx(a.opt.ImageWait)
+			defer cancel()
+			return a.image(ctx, u, l.PhotoW, l.PhotoH)
 		}
 		// The original, and min-original when it cannot be had or used (a phone's 12 MP photo is more
 		// than images.MaxPixels): the smaller one fits the box all the same.

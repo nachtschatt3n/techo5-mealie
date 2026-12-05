@@ -68,7 +68,9 @@ type Options struct {
 	StateDir string
 	// CommandWait is how long a command waits for Mealie: under the 4 s the daemon gives a reply.
 	CommandWait time.Duration
-	Log         *slog.Logger
+	// ImageWait is how long one try at a picture may take, its turn included (15 s).
+	ImageWait time.Duration
+	Log       *slog.Logger
 }
 
 // App is the add-on.
@@ -117,6 +119,10 @@ type App struct {
 	prefs          prefs
 	settingKeep    *bool
 	settingsLoaded bool
+	// imageSlot holds the one picture fetched and decoded at a time (image).
+	imageSlot chan struct{}
+	// refusals is the last reason a page or card was not set, by where (refused).
+	refusals map[string]string
 }
 
 type thumb struct {
@@ -138,10 +144,14 @@ func New(opt Options) *App {
 	if opt.CommandWait == 0 {
 		opt.CommandWait = 3500 * time.Millisecond
 	}
+	if opt.ImageWait == 0 {
+		opt.ImageWait = 15 * time.Second
+	}
 	if opt.Log == nil {
 		opt.Log = slog.Default()
 	}
-	a := &App{opt: opt, results: make(chan func(), 64), thumbs: map[string]*thumb{}, entities: map[string]any{}, lang: "en"}
+	a := &App{opt: opt, results: make(chan func(), 64), thumbs: map[string]*thumb{}, entities: map[string]any{}, lang: "en",
+		imageSlot: make(chan struct{}, 1), refusals: map[string]string{}}
 	a.devLoc = opt.Loc
 	a.m = model.New(opt.Now, opt.Loc, layout.Of(0, 0))
 	a.prefs = loadPrefs(opt.StateDir)
@@ -230,6 +240,21 @@ func (a *App) Tick() {
 func (a *App) spawn(work func() func()) {
 	a.pending.Add(1)
 	go func() { a.results <- work() }()
+}
+
+// spawnFor is spawn for work a command or a settings test started on connection conn: what it hands
+// back is dropped when that connection has ended meanwhile. Its reply would go to a daemon that never
+// asked (a call id it may have given another request since), and what it would do to the page (a recipe
+// opened, the view changed) is a command the new connection did not get.
+func (a *App) spawnFor(conn int, work func() func()) {
+	a.spawn(func() func() {
+		done := work()
+		return func() {
+			if conn == a.conn {
+				done()
+			}
+		}
+	})
 }
 
 // Drain runs what work off the loop hands back until none is left or timeout passes, for tests and
@@ -323,7 +348,7 @@ func (a *App) render() {
 	pageFor := func() api.Block { return scene.Adapt(scene.PageFor(snap, a.lang, a.feat), a.feat) }
 	page := pageFor()
 	if err := scene.Check(api.OnPage, page); err != nil {
-		a.opt.Log.Error("mealie: a page the device would refuse, the last kept", "err", err)
+		a.refused(api.OnPage, "mealie: a page the device would refuse, the last kept", err)
 	} else {
 		a.send(api.OnPage, &a.page, page, pageFor)
 	}
@@ -355,7 +380,7 @@ func (a *App) render() {
 	case a.cardDismissed && a.card != nil && reflect.DeepEqual(*a.card, card):
 		// Swiped away: it comes back only when what it says changes (tomorrow's dinner, the count).
 	case scene.CheckCard(scene.CardForm(a.feat), card) != nil:
-		a.opt.Log.Error("mealie: a card the device would refuse")
+		a.refused(api.OnCard, "mealie: a card the device would refuse", scene.CheckCard(scene.CardForm(a.feat), card))
 	default:
 		a.send(api.OnCard, &a.card, card, cardFor)
 	}
@@ -410,13 +435,24 @@ func (a *App) send(on string, last **api.Block, b api.Block, rebuild func() api.
 		err = set(b)
 	}
 	if err != nil {
-		a.opt.Log.Error("mealie: a scene refused", "on", on, "err", err)
+		a.refused(on, "mealie: a scene refused", err)
 		return
 	}
+	delete(a.refusals, on)
 	if on == api.OnCard {
 		a.cardDismissed = false
 	}
 	*last = &b
+}
+
+// refused logs a scene that was not set, once for as long as the reason stays the same: the page is
+// built again every second while a timer runs, and the log is on the device's flash.
+func (a *App) refused(on, what string, err error) {
+	if a.refusals[on] == err.Error() {
+		return
+	}
+	a.refusals[on] = err.Error()
+	a.opt.Log.Error(what, "on", on, "err", err)
 }
 
 // narrow drops from a.feat what err, a daemon's refusal of a scene, says it does not take, and says
@@ -919,7 +955,7 @@ func (a *App) applyZone(name string) {
 		return
 	}
 	a.opt.Loc = loc
-	a.m.Loc = loc
+	a.m.SetLoc(loc)
 	a.opt.Log.Info("mealie: time zone", "zone", loc.String())
 }
 

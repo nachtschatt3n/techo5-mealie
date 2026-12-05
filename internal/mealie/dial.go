@@ -87,9 +87,29 @@ func dial(ctx context.Context, network, addr string) (net.Conn, error) {
 	if err != nil {
 		return nil, &net.OpError{Op: "dial", Net: network, Err: err}
 	}
+	return dialEach(ctx, network, addrs, port, dialer.DialContext)
+}
+
+// dialFloor is the least time an address is given before the next is tried, unless less is left.
+var dialFloor = 2 * time.Second
+
+// dialEach tries each address in turn, each with its share of the time ctx has left (and at least
+// dialFloor of it), as Go's own dialer does: an address that takes the packets and never answers (an
+// IPv6 address with no route, say) does not use up a command's 3.5 s before the next is tried.
+func dialEach(ctx context.Context, network string, addrs []string, port string, dial func(context.Context, string, string) (net.Conn, error)) (net.Conn, error) {
 	var first error
-	for _, a := range addrs {
-		c, err := dialer.DialContext(ctx, network, net.JoinHostPort(a, port))
+	for i, a := range addrs {
+		actx, cancel := ctx, context.CancelFunc(func() {})
+		if dl, ok := ctx.Deadline(); ok && i < len(addrs)-1 {
+			left := time.Until(dl)
+			share := left / time.Duration(len(addrs)-i)
+			if share < dialFloor {
+				share = min(dialFloor, left)
+			}
+			actx, cancel = context.WithTimeout(ctx, share)
+		}
+		c, err := dial(actx, network, net.JoinHostPort(a, port))
+		cancel()
 		if err == nil {
 			return c, nil
 		}

@@ -11,10 +11,14 @@ import (
 	"image"
 	"image/color"
 	"image/png"
+	"io"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"slices"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -81,6 +85,28 @@ func TestStaleCommandAfterReconnect(t *testing.T) {
 	}
 	if n := len(rec2.Ops(api.OpScreenOpen)); n != 0 {
 		t.Errorf("%d screen.open for a command of the old connection", n)
+	}
+	// Nor does it open the recipe: the new connection did not ask for it.
+	if r.a.Model().View() == model.Cooking || r.a.Model().Open() != nil {
+		t.Errorf("a command of the old connection opened its recipe: view %v", r.a.Model().View())
+	}
+}
+
+// A settings test answered after the connection it came on ended is not replied on the next one: the
+// call is not the new daemon's.
+func TestStaleSettingsTestAfterReconnect(t *testing.T) {
+	r := newRig(t, rigOpt{})
+	r.fake.Delay("/api/app/about", 300*time.Millisecond)
+	r.event(api.EventSettingsTest, api.SettingsTest{Call: 7, Values: map[string]any{"address": r.srv.URL, "token": fakemealie.Token}})
+	rec2 := hosttest.New()
+	rec2.Now = r.clk.Now
+	r.a.Connect(rec2, welcome(r, nil))
+	r.drain()
+	if n := len(rec2.Ops(api.OpSettingsReply)); n != 0 {
+		t.Errorf("%d settings replies on the new connection to a test of the old", n)
+	}
+	if n := len(r.rec.Ops(api.OpSettingsReply)); n != 0 {
+		t.Errorf("%d settings replies on the old connection after it ended", n)
 	}
 }
 
@@ -273,6 +299,78 @@ func TestPhotoFallsBackWhenOriginalTooBig(t *testing.T) {
 	if _, ok := r.rec.Images()[scene.PhotoName]; !ok {
 		t.Error("no photo put: a too-large original does not fall back to min-original")
 	}
+}
+
+// An original that takes all of its time leaves min-original its own: the photo is put from it.
+func TestPhotoFallbackAfterTheOriginalTimesOut(t *testing.T) {
+	fake, err := fakemealie.NewFrom(fixturesWith(t, nil), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var originals, smaller atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, q *http.Request) {
+		switch {
+		case strings.Contains(q.URL.Path, "/images/original.webp"):
+			originals.Add(1)
+			<-q.Context().Done() // never answers
+			return
+		case strings.Contains(q.URL.Path, "/images/min-original.webp"):
+			smaller.Add(1)
+		}
+		fake.ServeHTTP(w, q)
+	}))
+	t.Cleanup(srv.Close)
+	t.Cleanup(fake.Release)
+	r := newRig(t, rigOpt{imageWait: 200 * time.Millisecond, w: 800, h: 1280, settings: map[string]any{"address": srv.URL, "token": fakemealie.Token, "keep_awake": true, "card": true}})
+	r.shown(true)
+	r.cmd("show", `{"page":"recipe","recipe":"lentil-curry"}`)
+	r.clk.Add(time.Second)
+	r.a.Tick()
+	r.drain()
+	if _, ok := r.rec.Images()[scene.PhotoName]; !ok || originals.Load() != 1 || smaller.Load() != 1 {
+		t.Errorf("photo put %v after %d originals and %d min-originals, want the smaller one after the original timed out", ok, originals.Load(), smaller.Load())
+	}
+}
+
+// Pictures are fetched and decoded one at a time, however many workers want one, and a worker whose
+// time runs out while it waits fetches nothing.
+func TestOneImageAtATime(t *testing.T) {
+	var now, most, hits atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, q *http.Request) {
+		hits.Add(1)
+		n := now.Add(1)
+		for {
+			m := most.Load()
+			if n <= m || most.CompareAndSwap(m, n) {
+				break
+			}
+		}
+		time.Sleep(20 * time.Millisecond)
+		now.Add(-1)
+		w.Header().Set("Content-Type", "image/png")
+		_, _ = w.Write(bigPNG(64, 48))
+	}))
+	defer srv.Close()
+	a := New(Options{Loc: time.UTC, Log: slog.New(slog.NewTextHandler(io.Discard, nil))})
+	var wg sync.WaitGroup
+	for range 6 {
+		wg.Go(func() {
+			if _, err := a.image(context.Background(), srv.URL+"/a.png", 32, 32); err != nil {
+				t.Error(err)
+			}
+		})
+	}
+	wg.Wait()
+	if most.Load() != 1 || hits.Load() != 6 {
+		t.Errorf("%d fetched at once at most, %d fetches; want 1 and 6", most.Load(), hits.Load())
+	}
+	a.imageSlot <- struct{}{} // another worker's turn
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Millisecond)
+	defer cancel()
+	if _, err := a.image(ctx, srv.URL+"/b.png", 32, 32); err == nil || hits.Load() != 6 {
+		t.Errorf("a worker out of time fetched: %v, %d fetches", err, hits.Load())
+	}
+	<-a.imageSlot
 }
 
 func bigPNG(w, h int) []byte {
