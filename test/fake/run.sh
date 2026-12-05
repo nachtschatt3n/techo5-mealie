@@ -14,6 +14,7 @@ TECHO5=${TECHO5:-$ROOT/../techo5}
 OUT=${OUT:-$ROOT/out/fake}
 [ "$(uname -s)" = Linux ] || { echo "run.sh: Linux only (techo5-addon-fake does not build or serve on $(uname -s))" >&2; exit 2; }
 mkdir -p "$OUT"
+rm -f "$OUT/fakemealie.log"
 [ -x "$ROOT/dist/amd64/techo5-mealie" ] && [ -x "$ROOT/dist/amd64/fakemealie" ] || (cd "$ROOT" && make build-amd64)
 (cd "$TECHO5/echod" && go build -o "$OUT/techo5-addon-fake" ./cmd/techo5-addon-fake)
 
@@ -22,7 +23,7 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 # The session: what a cook taps and Home Assistant asks, with time for the add-on between.
 session() {
   sleep 3; echo tile                                  # page up: Shopping
-  sleep 2; echo 'touch item_0'                        # 2 onions checked: PUT, Undo shown
+  sleep 2; echo 'touch item_dc4c8601ec8c'             # 2 onions (Mealie id a: model.ItemKey) checked: PUT, Undo shown
   sleep 1; echo 'touch undo'                          # unchecked again: the second PUT
   sleep 2; echo 'touch done_fold'
   sleep 1; echo 'touch list_next'                     # Party
@@ -38,7 +39,7 @@ session() {
   sleep 1; echo 'command step {"step":"9"}'           # not in this recipe
   sleep 1; echo 'command show {"page":"today"}'       # Lentil curry again, kept at its step
   sleep 2; echo back                                  # a step back
-  sleep 1; echo 'touch dot_0'
+  sleep 1; echo 'change step_dots 0'                  # the page dots: step 1
   for _ in 1 2 3 4; do sleep 1; echo 'touch next'; done   # 1, 2, 3, Finish: Plan
   sleep 1; echo 'command show {"page":"bogus"}'
   sleep 1; echo 'settings {"address":"http://127.0.0.1:9925","token":"fixture-token","keep_awake":true,"card":true}'
@@ -47,7 +48,8 @@ session() {
   sleep 1; echo quit
 }
 
-"$ROOT/dist/amd64/fakemealie" -addr 127.0.0.1:9925 -today now > "$OUT/fakemealie.log" 2>&1 &
+# Appending, so that emptying the log for each screen below leaves no gap where it wrote last.
+"$ROOT/dist/amd64/fakemealie" -addr 127.0.0.1:9925 -today now >> "$OUT/fakemealie.log" 2>&1 &
 FM=$!
 trap 'kill $FM 2>/dev/null || true' EXIT
 sleep 1
@@ -64,8 +66,10 @@ for s in show5 show8; do
       '"page":"cooking","title":"Lentil curry"' \
       'Mealie 3.30.0, signed in' \
       'Simmer'; do
-    grep -qF -- "$want" "$log" || fail "$s: the log lacks: $want"
+    # The fake may print a reply's JSON text escaped ({\"page\":...}): compare without backslashes.
+    tr -d '\\' < "$log" | grep -qF -- "$want" || fail "$s: the log lacks: $want"
   done
+  grep -qE 'touch takes the id|change takes' "$log" && fail "$s: a tap on an id the page does not have: $(grep -B1 -E 'touch takes the id|change takes' "$log" | head -4)"
   grep -qiE 'refused|too_large' "$log" && fail "$s: a request was refused: $(grep -iE 'refused|too_large' "$log" | head -3)"
   puts=$(grep -c 'PUT /api/households/shopping/items' "$OUT/fakemealie.log" || true)
   [ "$puts" = 2 ] || fail "$s: $puts item PUTs, want 2 (the check and the undo)"

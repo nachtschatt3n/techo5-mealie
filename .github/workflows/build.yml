@@ -36,6 +36,14 @@ jobs:
           go vet ./...
           go test -race ./...
 
+      - name: Scenes as TECHO5 v1.6.64 reads them
+        run: |
+          # Every page and card scene of the test cases, at each feature level, read with v1.6.64's own
+          # strict decoder and ValidScene (test/compat pins that release): the levels up to v1.6.64's
+          # must be taken whole.
+          MEALS_COMPAT_OUT="$PWD/out/compat" go test ./internal/scene -run TestExportCompat -count=1
+          cd test/compat && go vet . && go run . -dir ../../out/compat -taken legacy,v1658,v1660,v1664
+
       - name: Build
         run: if [ "$GITHUB_REF_TYPE" = tag ]; then VERSION="$GITHUB_REF_NAME" ./build.sh; else ./build.sh; fi
 
@@ -106,6 +114,7 @@ jobs:
         run: TECHO5="$PWD/.techo5-api" OUT="$PWD/out/fake" test/fake/run.sh
 
       - name: Screenshots (test/fake/screenshots.sh)
+        if: success() || failure()
         run: |
           # The release's fake says its version is "fake", which the add-on takes for a development
           # build with every feature, and names the page by the add-on's id: tell the release's version

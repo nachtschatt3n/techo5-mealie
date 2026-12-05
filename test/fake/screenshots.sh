@@ -43,6 +43,7 @@ for s in show5 show8; do
   }
   session | "$OUT/techo5-addon-fake" -manifest "$ROOT/addon.json" -settings "$OUT/values.json" \
       -png "$live" -size "$s" -- "$ROOT/dist/amd64/techo5-mealie" > "$OUT/fake-$s.log" 2>&1 || true
+  grep -qE 'touch takes the id|change takes' "$OUT/fake-$s.log" && { echo "FAIL: $s: a tap on an id the page does not have" >&2; exit 1; }
   grep -qiE 'refused|too_large|could not be drawn' "$OUT/fake-$s.log" && { echo "FAIL: $s: $(grep -iE 'refused|too_large|could not be drawn' "$OUT/fake-$s.log" | head -3)" >&2; exit 1; }
   for v in shopping plan recipe step card; do
     [ -s "$OUT/$v-$s.png" ] || { echo "FAIL: $s: no $v picture" >&2; exit 1; }
