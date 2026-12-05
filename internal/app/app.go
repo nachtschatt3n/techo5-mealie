@@ -855,7 +855,6 @@ func (a *App) applySettings(v map[string]any, first bool) {
 		}
 		return def
 	}
-	// A Spot or a Dot has no card to draw (nor a page): nothing is fetched for one.
 	// An hour of the day, 0 to 24; a number set on the setup page comes as a float64.
 	hour := func(k string, def int) int {
 		var h float64
@@ -872,6 +871,7 @@ func (a *App) applySettings(v map[string]any, first bool) {
 		}
 		return int(h)
 	}
+	// A Spot or a Dot has no card to draw (nor a page): nothing is fetched for one.
 	cfg := model.Config{Token: str("token"), List: str("list"), Card: flag("card", true) && a.screen,
 		CardFrom: hour("card_from", model.DefaultCardFrom), CardUntil: hour("card_until", model.DefaultCardUntil)}
 	if addr := str("address"); addr != "" {

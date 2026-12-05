@@ -650,3 +650,55 @@ func TestCardShownAt(t *testing.T) {
 		}
 	}
 }
+
+// The card's hours are wall-clock hours in the zone, so a day the clocks change keeps them: the same
+// UTC instant is another local hour after the change, the hour skipped in spring is never in them, and
+// the hour that comes twice in the autumn is in them both times.
+func TestCardShownAtAcrossDST(t *testing.T) {
+	zone := func(name string) *time.Location {
+		l, err := time.LoadLocation(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return l
+	}
+	berlin, chicago := zone("Europe/Berlin"), zone("America/Chicago")
+	utc := func(y int, mo time.Month, d, h, m int) time.Time { return time.Date(y, mo, d, h, m, 0, 0, time.UTC) }
+	for _, tc := range []struct {
+		name        string
+		from, until int
+		t           time.Time
+		want        bool
+	}{
+		// Berlin goes from CET (+1) to CEST (+2) at 01:00 UTC on 2027-03-28.
+		{"11:00 UTC the day before is 12:00 CET", 12, 22, utc(2027, 3, 27, 11, 0).In(berlin), true},
+		{"10:30 UTC on the day is 12:30 CEST", 12, 22, utc(2027, 3, 28, 10, 30).In(berlin), true},
+		{"09:59 UTC on the day is 11:59 CEST", 12, 22, utc(2027, 3, 28, 9, 59).In(berlin), false},
+		{"20:00 UTC on the day is 22:00 CEST", 12, 22, utc(2027, 3, 28, 20, 0).In(berlin), false},
+		{"the skipped hour: 00:59 UTC is 01:59 CET", 2, 3, utc(2027, 3, 28, 0, 59).In(berlin), false},
+		{"the skipped hour: 01:00 UTC is 03:00 CEST", 2, 3, utc(2027, 3, 28, 1, 0).In(berlin), false},
+		// Berlin goes back from CEST to CET at 01:00 UTC on 2026-10-25: 02:00 to 03:00 local comes twice.
+		{"the first 02:30 (CEST)", 2, 3, utc(2026, 10, 25, 0, 30).In(berlin), true},
+		{"the second 02:30 (CET)", 2, 3, utc(2026, 10, 25, 1, 30).In(berlin), true},
+		{"03:00 CET after it", 2, 3, utc(2026, 10, 25, 2, 0).In(berlin), false},
+		{"over midnight, the night of the change", 20, 2, utc(2026, 10, 24, 23, 30).In(berlin), true},
+		{"over midnight, its end the second time", 20, 2, utc(2026, 10, 25, 1, 0).In(berlin), false},
+		// Chicago goes from CST (-6) to CDT (-5) at 08:00 UTC on 2027-03-14.
+		{"17:59 UTC is 11:59 CST the day before", 12, 22, utc(2027, 3, 13, 17, 59).In(chicago), false},
+		{"17:00 UTC is 12:00 CDT on the day", 12, 22, utc(2027, 3, 14, 17, 0).In(chicago), true},
+		{"03:00 UTC is 22:00 CDT on the day", 12, 22, utc(2027, 3, 15, 3, 0).In(chicago), false},
+		{"all day stays all day", 9, 9, utc(2027, 3, 14, 8, 30).In(chicago), true},
+	} {
+		c := model.Config{CardFrom: tc.from, CardUntil: tc.until}
+		if got := c.CardShownAt(tc.t); got != tc.want {
+			t.Errorf("%s (%d to %d, %s): %v, want %v", tc.name, tc.from, tc.until, tc.t.Format("2006-01-02 15:04 MST"), got, tc.want)
+		}
+	}
+}
+
+// test/fake/run.sh taps the fixtures' "2 onions" (Mealie id "a") by its row id, which is this key.
+func TestItemKeyOfTheScriptedRun(t *testing.T) {
+	if got := model.ItemKey("a"); got != "dc4c8601ec8c" {
+		t.Errorf("ItemKey(a) = %s: update test/fake/run.sh", got)
+	}
+}
