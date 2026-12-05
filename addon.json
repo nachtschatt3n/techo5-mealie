@@ -1,4 +1,4 @@
-{"id":"techo5-mealie","version":"1.0.1","command":["techo5-mealie"],"ports":[],"root":false,"memory_mb":48,
+{"id":"techo5-mealie","version":"1.1.0","command":["techo5-mealie"],"ports":[],"root":false,"memory_mb":48,
  "api":1,
  "capabilities":["commands","timers","keepawake","settings","entities","screen"],
  "commands":[

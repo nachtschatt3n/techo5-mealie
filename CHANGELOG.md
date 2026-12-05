@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.0 (unreleased)
+
+For the first TECHO5 release with #861 (the view chips in the name bar), #863 (the dots block) and
+#864 (the small stepper).
+
+- Built against that TECHO5 release instead of the commit on the author's fork: go.mod names the
+  release and the `replace` is gone. *(To do on release day; until then still the fork commit.)*
+- That release and later ones get the name bar's chips, the page dots and the small servings stepper
+  (`scene.Next`); v1.6.64 up to it get what they got before. The line card is not in a release yet:
+  the card stays the card there.
+- The README's pictures show the page as that release draws it, with the view chips in the name bar;
+  the v1.6.64 pictures are kept in `docs/screenshots/v1.6.64/`.
+- CI reads every scene with that release's decoder as well as v1.6.64's, and draws both sets of
+  pictures.
+
 ## 1.0.1 (2026-12-05)
 
 From the catalog review (HuskerMinion/techo5-addons#17).
