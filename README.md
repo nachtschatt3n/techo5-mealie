@@ -80,7 +80,8 @@ its hours.
 The add-on adds these to the device in Home Assistant:
 
 - A switch, **Mealie keep the screen on**: the keep-awake setting.
-- A sensor, **Mealie shopping list**: the name of the list the page shows.
+- A sensor, **Mealie shopping list**: the name of the list the page shows, from the first time the
+  list is read after the add-on starts (the page opened, or the card's hours).
 - The action `esphome.<device>_addon_command` with `addon: techo5-mealie`:
 
   | `command` | `args` | Reply (JSON text) |
@@ -171,8 +172,11 @@ refused; on an older release that part looks a little different.
 - The add-on connects only to the Mealie address you set: Mealie's version (no token), the shopping
   lists, the meal plan, a recipe when it is opened, and recipe photos. It sends Mealie only your token
   and, when you check or uncheck an item, that item.
-- It reads the list every 30 seconds and the plan every 5 minutes while the page shows them, and both
-  every 5 minutes while the card over the clock is on. Failures wait 30 seconds, then up to 5 minutes.
+- It reads the list every 30 seconds and the plan every 5 minutes while the page shows them. For the
+  card over the clock it reads both during the card's hours only: once when they start, then every
+  5 minutes, about 360 requests a day with the default hours from noon to 10 pm. Outside them, and
+  with the card off, it reads nothing unless the page is open or Home Assistant sends a command.
+  Failures wait 30 seconds, then up to 5 minutes.
 - Nothing is sent anywhere else: no telemetry, no update checks, no code downloaded at run time. It
   listens on no port and runs as its own user, not root.
 - It does not use the microphones or read anything from Home Assistant; Home Assistant reaches it only

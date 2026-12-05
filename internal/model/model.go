@@ -393,7 +393,8 @@ func (m *Model) Debounce(id string) bool {
 
 // Due is the fetches to start now, each marked busy until its result comes back. Nothing is fetched
 // while Mealie is not set up. The shopping list is read every 30 s while the page shows it, the plan
-// every 5 min while the page shows it or the card over the clock is on, and a recipe once when opened.
+// every 5 min while the page shows it, both every 5 min for the card over the clock during its hours
+// (Background), and a recipe once when opened.
 func (m *Model) Due() []Fetch {
 	if !m.cfg.Set() {
 		return nil
@@ -401,16 +402,17 @@ func (m *Model) Due() []Fetch {
 	now := m.now()
 	var out []Fetch
 	c := m.cfg.Client()
-	// The list is read every 30 s while the page shows it and, while the card over the clock is on,
-	// every 5 min besides, so the card's "to buy" (and the list's entity) is there after a restart and
-	// does not go stale between visits.
+	background := m.Background()
+	// The list is read every 30 s while the page shows it and, for the card, every 5 min besides, so the
+	// card's "to buy" (and the list's entity) is there after a restart and does not go stale between
+	// visits.
 	onPage := m.shown && m.view == Shopping
-	inBackground := !onPage && m.cfg.Card && (!m.shop.feed.Loaded || !now.Before(m.shop.feed.Fetched.Add(PlanEvery)))
+	inBackground := !onPage && background && (!m.shop.feed.Loaded || !now.Before(m.shop.feed.Fetched.Add(PlanEvery)))
 	if (onPage || inBackground) && m.shop.feed.due(now) {
 		m.shop.feed.Busy = true
 		out = append(out, Fetch{Kind: FetchShopping, Gen: m.gen, Started: now, Client: c, Pick: m.shop.pick(m.cfg)})
 	}
-	if ((m.shown && m.view == Plan) || m.cfg.Card) && m.plan.feed.due(now) {
+	if ((m.shown && m.view == Plan) || background) && m.plan.feed.due(now) {
 		m.plan.feed.Busy = true
 		from := DayStart(now)
 		out = append(out, Fetch{Kind: FetchPlan, Gen: m.gen, Started: now, Client: c, From: from, To: from.AddDate(0, 0, PlanDays-1)})
@@ -423,6 +425,13 @@ func (m *Model) Due() []Fetch {
 	}
 	return out
 }
+
+// Background is whether Mealie is read for the card over the clock now: the card is on and its hours
+// (CardShownAt, in the model's zone) are open. Outside them nothing is read unless the page is in view:
+// the card is not up, so a read would be for nothing. When the hours open, the plan and the list are
+// read at once, as their last read is older than PlanEvery by then (unless the page read them just
+// before), and every PlanEvery after.
+func (m *Model) Background() bool { return m.cfg.Card && m.cfg.CardShownAt(m.now()) }
 
 // NextDue is the soonest a fetch may be due, for the app's timer; zero when nothing is waited for.
 func (m *Model) NextDue() time.Time {
