@@ -6,7 +6,7 @@
                          "recipe":{"type":"string","max":200}}},
   {"name":"step","args":{"step":{"type":"string","max":16,"required":true}}}],
  "settings":{"fields":[
-  {"key":"address","label":"Mealie address","type":"string","max":200},
+  {"key":"address","label":"Mealie address (https:// keeps the token private)","type":"string","max":200},
   {"key":"token","label":"API token","type":"secret"},
   {"key":"list","label":"Shopping list (name, empty = the first)","type":"string","max":100},
   {"key":"keep_awake","label":"Keep the screen on while cooking","type":"bool"},

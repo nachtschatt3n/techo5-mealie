@@ -66,7 +66,7 @@ its hours.
 
 | Setting | What it does |
 |---|---|
-| Mealie address | Your Mealie server, for example `http://mealie.lan:9000` or `https://mealie.example.com`. |
+| Mealie address | Your Mealie server, for example `http://mealie.lan:9000` or `https://mealie.example.com`. With `http://` the token goes over your network unencrypted, readable by anyone who can watch it: use `https://` where you can. An `https://` address needs a certificate from an authority the device trusts (Let's Encrypt, say): a self-signed certificate, or one from your own authority, is not accepted. |
 | API token | The token from your Mealie profile. Stored on the device, shown to no one. |
 | Shopping list | The list to show, by its name (or id). Empty: the first one. |
 | Keep the screen on while cooking | On by default. Also a switch in Home Assistant. |
@@ -125,6 +125,7 @@ What **Test** on the setup page says, and what to do:
 | the address: … | The address is not one the add-on can use: it needs `http://` or `https://`, a host, and no user or password in it. |
 | not reachable | The Show can't reach that address. Open it from a phone on the same Wi-Fi; check the port, and that a firewall lets the Show through. |
 | use the https address | Mealie (or a proxy in front of it) sends `http` to `https`: enter the `https://` address. |
+| reachable, but its https certificate is not accepted (a self-signed one never is) | The server's certificate is self-signed, from your own authority, for another name or out of date. Give Mealie (or its proxy) a certificate from a public authority such as Let's Encrypt, or use its `http://` address on your own network (the token then goes unencrypted). |
 | Mealie 1.x is too old | The add-on needs Mealie 2.0 or later. |
 | Mealie …, reachable: add a token | Create an API token in Mealie and enter it. |
 | reachable, but it refused the token | The token is wrong or was deleted in Mealie: create a new one. |
