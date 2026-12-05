@@ -198,7 +198,9 @@ refused; on an older release that part looks a little different.
 
 ## Development
 
-Go 1.27.
+Go 1.27. Releases are built with Go 1.27.4 exactly: go.mod's `toolchain` line names it, CI installs it
+and `build.sh` builds with it (Go fetches it when another is installed). So `VERSION=vX.Y.Z ./build.sh`
+at a release's tag rebuilds its files byte for byte, and `sha256sum -c SHA256SUMS` checks them.
 
 ```sh
 make test          # go vet ./... and go test ./...

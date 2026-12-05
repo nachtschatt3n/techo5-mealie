@@ -20,6 +20,17 @@ if $GO mod edit -json | grep -q '"Path": "[./]'; then
 	echo "build.sh: go.mod replaces a module with a local folder; a release builds only from published modules" >&2
 	exit 1
 fi
+# The Go release go.mod's toolchain line names, exactly: the binaries' bytes depend on it, so a rebuild
+# with it gives the release's files (sha256sum -c SHA256SUMS). Go fetches it when another is installed;
+# GOTOOLCHAIN=local (or another) in the environment overrides it, for a build that need not match.
+toolchain=$(sed -n 's/^toolchain[[:space:]]*\(go[0-9.]*\)$/\1/p' go.mod)
+[ -n "$toolchain" ] || { echo "build.sh: go.mod names no toolchain" >&2; exit 1; }
+export GOTOOLCHAIN=${GOTOOLCHAIN:-$toolchain}
+goversion=$($GO env GOVERSION)
+if [ -n "${VERSION:-}" ] && [ "$goversion" != "$toolchain" ]; then
+	echo "build.sh: a release builds with $toolchain (go.mod), not $goversion" >&2
+	exit 1
+fi
 ldflags="-s -w -X main.version=$version"
 mkdir -p bin
 export CGO_ENABLED=0 GOOS=linux
@@ -32,6 +43,6 @@ for b in bin/techo5-mealie-arm bin/techo5-mealie-arm64; do
 	if grep -q 'ld-linux' "$b"; then echo "build.sh: $b asks for a dynamic loader" >&2; exit 1; fi
 done
 (cd bin && if command -v sha256sum >/dev/null; then sha256sum techo5-mealie-arm techo5-mealie-arm64 addon.json; else shasum -a 256 techo5-mealie-arm techo5-mealie-arm64 addon.json; fi > SHA256SUMS)
-echo "built $version:"
+echo "built $version with $goversion:"
 ls -l bin/techo5-mealie-arm bin/techo5-mealie-arm64 bin/addon.json
 cat bin/SHA256SUMS

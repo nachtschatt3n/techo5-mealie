@@ -1,4 +1,4 @@
-# The TECHO5 Mealie add-on (techo5-mealie). Go 1.27.
+# The TECHO5 Mealie add-on (techo5-mealie). Go 1.27; releases (build.sh) with go.mod's toolchain, Go 1.27.4.
 # mkcatalog (the manifest check and the pins) is a tool in go.mod: the TECHO5 module the add-on builds
 # against. TECHO5 is a checkout of HuskerMinion/techo5, for the fake run only.
 TECHO5 ?= ../techo5
