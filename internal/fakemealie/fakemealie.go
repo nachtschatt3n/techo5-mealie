@@ -184,6 +184,31 @@ func (f *Fake) Flaky(n int) {
 	f.mu.Unlock()
 }
 
+// PlanOn moves the plan so the fixtures' day (parity.Today) falls on day, and every entry keeps its
+// place around it: the scripted run and the screenshots show the same plan on whatever day they run.
+// The add-on asks for the plan from the device's today, so without it the fixtures' week is past.
+func (f *Fake) PlanOn(day time.Time) {
+	from := civil(parity.Today)
+	days := int(civil(day).Sub(from).Hours() / 24)
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, e := range f.plans {
+		for _, k := range []string{"date", "endDate"} {
+			s, _ := e[k].(string)
+			d, err := time.Parse(time.DateOnly, s)
+			if err != nil {
+				continue
+			}
+			e[k] = d.AddDate(0, 0, days).Format(time.DateOnly)
+		}
+	}
+}
+
+// civil is t's calendar day, as midnight UTC, so two of them are whole days apart whatever t's zone.
+func civil(t time.Time) time.Time {
+	return time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, time.UTC)
+}
+
 // Log is every request so far.
 func (f *Fake) Log() []Request {
 	f.mu.Lock()

@@ -1,5 +1,6 @@
 # The TECHO5 Mealie add-on (techo5-mealie). Go 1.27.
-# TECHO5 is a checkout of HuskerMinion/techo5, for the manifest check, the pins and the fake run.
+# mkcatalog (the manifest check and the pins) is a tool in go.mod: the TECHO5 module the add-on builds
+# against. TECHO5 is a checkout of HuskerMinion/techo5, for the fake run only.
 TECHO5 ?= ../techo5
 VERSION ?= dev
 GO ?= go
@@ -34,11 +35,11 @@ scenes:
 
 # Checks addon.json as a device would.
 manifest:
-	cd $(TECHO5)/echod && $(GO) run ./cmd/mkcatalog -manifest $(CURDIR)/addon.json
+	$(GO) tool mkcatalog -manifest addon.json
 
 pin: release
-	cd $(TECHO5)/echod && for f in techo5-mealie-arm techo5-mealie-arm64 addon.json; do \
-		$(GO) run ./cmd/mkcatalog -pin https://github.com/nachtschatt3n/techo5-mealie/releases/download/v$$(sed -n 's/.*"version":"\([^"]*\)".*/\1/p' $(CURDIR)/addon.json)/$$f=$(CURDIR)/bin/$$f; done
+	for f in techo5-mealie-arm techo5-mealie-arm64 addon.json; do \
+		$(GO) tool mkcatalog -pin https://github.com/nachtschatt3n/techo5-mealie/releases/download/v$$(sed -n 's/.*"version":"\([^"]*\)".*/\1/p' $(CURDIR)/addon.json)/$$f=$(CURDIR)/bin/$$f; done
 
 # Linux only: techo5-addon-fake does not build on macOS.
 fake: build-amd64

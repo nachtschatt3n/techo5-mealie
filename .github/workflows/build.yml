@@ -41,8 +41,9 @@ jobs:
 
       - name: Check the manifest as a device does
         run: |
-          # mkcatalog from the TECHO5 module go.mod requires, so the check is of the API the add-on builds against.
-          go run github.com/HuskerMinion/techo5/echod/cmd/mkcatalog -manifest bin/addon.json
+          # mkcatalog from the TECHO5 module go.mod requires (a tool in go.mod), so the check is of the API
+          # the add-on builds against.
+          go tool mkcatalog -manifest bin/addon.json
 
       - name: Attest build provenance
         if: startsWith(github.ref, 'refs/tags/v')
@@ -69,3 +70,56 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" --draft --title "techo5-mealie $GITHUB_REF_NAME" \
             --notes "Notes to come." bin/techo5-mealie-arm bin/techo5-mealie-arm64 bin/addon.json bin/SHA256SUMS
+
+  # The add-on under TECHO5's techo5-addon-fake (the device's own socket server, scene checks and
+  # renderer), Linux only: the scripted session of test/fake/run.sh against the TECHO5 commit go.mod
+  # builds against, then the README's pictures (test/fake/screenshots.sh) drawn by the release the
+  # catalog entry asks for, with the fake telling the add-on that release's version and naming the page
+  # as the catalog names the add-on. Both on fakemealie's made-up fixtures.
+  fake:
+    runs-on: ubuntu-latest
+    env:
+      # The TECHO5 commit go.mod's replace names, and the release of min_techo5.
+      TECHO5_API_REPO: nachtschatt3n/techo5
+      TECHO5_API_SHA: 17637076a841aaa99fb6ce151c93d031ad5a0b0a
+      TECHO5_RELEASE: v1.6.64
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version: '1.27'
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: ${{ env.TECHO5_API_REPO }}
+          ref: ${{ env.TECHO5_API_SHA }}
+          path: .techo5-api
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: HuskerMinion/techo5
+          ref: ${{ env.TECHO5_RELEASE }}
+          path: .techo5-release
+
+      - name: Scripted run (test/fake/run.sh)
+        run: TECHO5="$PWD/.techo5-api" OUT="$PWD/out/fake" test/fake/run.sh
+
+      - name: Screenshots (test/fake/screenshots.sh)
+        run: |
+          # The release's fake says its version is "fake", which the add-on takes for a development
+          # build with every feature, and names the page by the add-on's id: tell the release's version
+          # and the catalog's name instead.
+          f=.techo5-release/echod/cmd/techo5-addon-fake/main.go
+          sed -i -e "s/Version: \"fake\"/Version: \"$TECHO5_RELEASE\"/" \
+                 -e 's/d.id, d.name = m.ID, m.ID/d.id, d.name = m.ID, "Mealie"/' "$f"
+          grep -q "Version: \"$TECHO5_RELEASE\"" "$f" && grep -q 'd.name = m.ID, "Mealie"' "$f"
+          TECHO5="$PWD/.techo5-release" OUT="$PWD/out/screenshots" test/fake/screenshots.sh
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: fake-${{ github.sha }}
+          path: |
+            out/fake
+            out/screenshots

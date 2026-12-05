@@ -47,7 +47,7 @@ session() {
   sleep 1; echo quit
 }
 
-"$ROOT/dist/amd64/fakemealie" -addr 127.0.0.1:9925 > "$OUT/fakemealie.log" 2>&1 &
+"$ROOT/dist/amd64/fakemealie" -addr 127.0.0.1:9925 -today now > "$OUT/fakemealie.log" 2>&1 &
 FM=$!
 trap 'kill $FM 2>/dev/null || true' EXIT
 sleep 1
