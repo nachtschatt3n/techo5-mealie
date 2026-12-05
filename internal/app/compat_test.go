@@ -157,15 +157,13 @@ func TestListSpacingByVersion(t *testing.T) {
 // refused once for spacing and keeps the colors; on v1.6.55 code it is refused for a color, then for
 // spacing, and ends with neither. Every view is drawn in the end.
 func TestUnstampedBuildNarrowsByRefusal(t *testing.T) {
-	noLine := scene.Full
-	noLine.CardLine = false
 	for _, tc := range []struct {
 		name                                                  string
 		noColors, noSpacing, noBar, noDots, noStepper, noLine bool
 		want                                                  scene.Features
 	}{
 		{"every #720 change", false, false, false, false, false, false, scene.Full},
-		{"all but the line card", false, false, false, false, false, true, noLine},
+		{"all but the line card", false, false, false, false, false, true, scene.Next},
 		{"v1.6.60 code", false, false, true, true, true, true, scene.V1660},
 		{"v1.6.58 code", false, true, true, true, true, true, scene.V1658},
 		{"v1.6.55 code", true, true, true, true, true, true, scene.Legacy},
