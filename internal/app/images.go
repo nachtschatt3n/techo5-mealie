@@ -130,7 +130,7 @@ func (a *App) putThumb(url string, t *thumb) {
 			}
 			if err != nil {
 				t.failed = a.now()
-				a.opt.Log.Info("mealie: a thumbnail could not be put", "err", err)
+				a.opt.Log.Info("mealie: a thumbnail could not be put", "kind", images.Kind(err))
 				return
 			}
 			if a.thumbs[url] == t {
@@ -170,7 +170,7 @@ func (a *App) putPhoto(url, fallback string) {
 				pcancel()
 			}
 			if err != nil {
-				a.opt.Log.Info("mealie: the recipe's photo could not be put", "err", err)
+				a.opt.Log.Info("mealie: the recipe's photo could not be put", "kind", images.Kind(err))
 				// The placeholder stays; it is tried again after ThumbRetry, as a thumbnail is.
 				a.photoFailed, a.photoFailedAt = url, a.now()
 				return

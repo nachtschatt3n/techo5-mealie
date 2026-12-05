@@ -2,10 +2,18 @@ package images
 
 import (
 	"bytes"
+	"context"
 	"image"
 	"image/color"
 	"image/jpeg"
 	"image/png"
+	"io"
+	"log"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"strings"
 	"testing"
 
 	api "github.com/HuskerMinion/techo5/echod/pkg/addonapi"
@@ -88,5 +96,51 @@ func TestWebPRegistered(t *testing.T) {
 	_ = webp.Decode
 	if _, _, err := image.DecodeConfig(bytes.NewReader([]byte("RIFF\x00\x00\x00\x00WEBPVP8 "))); err == image.ErrFormat {
 		t.Error("WebP is not a registered format")
+	}
+}
+
+// Fetch's errors never carry the picture's address, which is the Mealie server's: the log says Kind.
+func TestFetchErrorsHoldNoAddress(t *testing.T) {
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	closed := "http://" + l.Addr().String() + "/api/media/recipes/x/images/original.webp"
+	_ = l.Close()
+	self := httptest.NewUnstartedServer(http.NotFoundHandler())
+	self.Config.ErrorLog = log.New(io.Discard, "", 0)
+	self.StartTLS()
+	defer self.Close()
+	missing := httptest.NewServer(http.NotFoundHandler())
+	defer missing.Close()
+	for _, tc := range []struct{ url, kind string }{
+		{closed, "dial: connect: connection refused"},
+		{self.URL + "/x.webp", "certificate from an unknown authority (self-signed?)"},
+		{missing.URL + "/x.webp", "status 404"},
+		{"http://bad host/x", "not an address"},
+	} {
+		_, err := Fetch(context.Background(), tc.url)
+		if err == nil {
+			t.Fatalf("%s: fetched", tc.url)
+		}
+		u, _ := url.Parse(tc.url)
+		host := "bad host"
+		if u != nil {
+			host = u.Host
+		}
+		if strings.Contains(err.Error(), host) {
+			t.Errorf("the error names the address: %v", err)
+		}
+		if got := Kind(err); got != tc.kind {
+			t.Errorf("%s: kind %q, want %q", tc.url, got, tc.kind)
+		}
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := Fetch(ctx, missing.URL+"/x.webp"); Kind(err) != "canceled" {
+		t.Errorf("canceled: %v, kind %q", err, Kind(err))
+	}
+	if got := Kind(api.Errorf(api.CodeTooLarge, "image too large")); got != "refused by the device: too_large" {
+		t.Errorf("the device's refusal: %q", got)
 	}
 }

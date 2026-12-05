@@ -20,6 +20,8 @@ import (
 	api "github.com/HuskerMinion/techo5/echod/pkg/addonapi"
 	"golang.org/x/image/draw"
 	_ "golang.org/x/image/webp" // Mealie serves WebP
+
+	"github.com/nachtschatt3n/techo5-mealie/internal/mealie"
 )
 
 // Limits on what is fetched and decoded: a picture's bytes, and its pixels (the native page's 4 MP for
@@ -32,6 +34,36 @@ const (
 // ErrTooBig is a picture with more pixels than MaxPixels.
 var ErrTooBig = errors.New("images: the picture has too many pixels")
 
+// Error is a picture that could not be had or used, by the kind of failure only. An error from the
+// transport names the address it fetched, and a picture's address is the Mealie server's, which stays
+// out of the log, as the Mealie client keeps it out (mealie.FailKind).
+type Error struct{ Kind string }
+
+func (e *Error) Error() string { return "images: " + e.Kind }
+
+// Kind is what the log says of err, a picture's failure from Fetch, Prepare or the daemon's image.put:
+// never the picture's address.
+func Kind(err error) string {
+	var e *Error
+	var refused *api.Error
+	switch {
+	case err == nil:
+		return ""
+	case errors.As(err, &e):
+		return e.Kind
+	case errors.Is(err, ErrTooBig):
+		return "too many pixels"
+	case errors.Is(err, context.DeadlineExceeded):
+		return "timeout"
+	case errors.Is(err, context.Canceled):
+		return "canceled"
+	case errors.As(err, &refused):
+		// The daemon's own refusal: it was given a name and the JPEG, never the address.
+		return "refused by the device: " + refused.Code
+	}
+	return "other"
+}
+
 var client = &http.Client{
 	Timeout: 15 * time.Second,
 	// Only the same host: a picture needs no token and none is sent, but a hop elsewhere is not followed.
@@ -43,26 +75,33 @@ var client = &http.Client{
 	},
 }
 
-// Fetch is the picture at url, read without the token (Mealie's pictures need none).
+// Fetch is the picture at url, read without the token (Mealie's pictures need none). Its errors are an
+// *Error, ctx's own error, never one that carries url.
 func Fetch(ctx context.Context, url string) ([]byte, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
-		return nil, err
+		return nil, &Error{Kind: "not an address"}
 	}
 	resp, err := client.Do(req)
 	if err != nil {
-		return nil, err
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		return nil, &Error{Kind: mealie.FailKind(err)}
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("images: %d", resp.StatusCode)
+		return nil, &Error{Kind: fmt.Sprintf("status %d", resp.StatusCode)}
 	}
 	b, err := io.ReadAll(io.LimitReader(resp.Body, MaxFetch+1))
 	if err != nil {
-		return nil, err
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		return nil, &Error{Kind: mealie.FailKind(err)}
 	}
 	if len(b) > MaxFetch {
-		return nil, ErrTooBig
+		return nil, &Error{Kind: "more than 8 MB"}
 	}
 	return b, nil
 }
@@ -74,12 +113,12 @@ func Fetch(ctx context.Context, url string) ([]byte, error) {
 func Prepare(b []byte, w, h int) (out []byte, err error) {
 	defer func() {
 		if r := recover(); r != nil {
-			out, err = nil, fmt.Errorf("images: the picture could not be decoded: %v", r)
+			out, err = nil, &Error{Kind: "could not be decoded"}
 		}
 	}()
 	cfg, _, err := image.DecodeConfig(bytes.NewReader(b))
 	if err != nil {
-		return nil, err
+		return nil, &Error{Kind: "could not be decoded"}
 	}
 	// In 64 bits: on the Show's 32-bit ARM, 50000 by 50000 wraps negative in an int.
 	if cfg.Width <= 0 || cfg.Height <= 0 || int64(cfg.Width)*int64(cfg.Height) > MaxPixels {
@@ -87,7 +126,7 @@ func Prepare(b []byte, w, h int) (out []byte, err error) {
 	}
 	src, _, err := image.Decode(bytes.NewReader(b))
 	if err != nil {
-		return nil, err
+		return nil, &Error{Kind: "could not be decoded"}
 	}
 	crop := centerCrop(src.Bounds(), w, h)
 	tw, th := fit(crop.Dx(), crop.Dy(), w, h)
@@ -106,7 +145,7 @@ func Prepare(b []byte, w, h int) (out []byte, err error) {
 			return out, nil
 		}
 	}
-	return nil, errors.New("images: the picture does not fit in 256 KB")
+	return nil, &Error{Kind: "does not fit in 256 KB"}
 }
 
 // centerCrop is the largest rectangle of r's middle with w:h's shape.

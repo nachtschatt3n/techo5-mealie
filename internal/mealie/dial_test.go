@@ -2,6 +2,8 @@ package mealie
 
 import (
 	"context"
+	"crypto/tls"
+	"crypto/x509"
 	"errors"
 	"net"
 	"net/http"
@@ -113,7 +115,7 @@ func TestRequestRidesOutAFailedLookup(t *testing.T) {
 	}
 }
 
-func TestFailKindTellsLookupsApart(t *testing.T) {
+func TestFailKindTellsFailuresApart(t *testing.T) {
 	for _, tc := range []struct {
 		err  error
 		want string
@@ -122,9 +124,18 @@ func TestFailKindTellsLookupsApart(t *testing.T) {
 		{&net.DNSError{IsTimeout: true}, "name lookup timed out"},
 		{&net.DNSError{Err: "server misbehaving", IsTemporary: true}, "name lookup failed"},
 		{&net.OpError{Op: "dial", Err: &net.DNSError{IsTimeout: true}}, "name lookup timed out"},
+		// The certificate's, wrapped as the transport wraps them; x509's own texts name the host.
+		{&url.Error{Op: "Get", URL: "https://mealie.test", Err: &tls.CertificateVerificationError{Err: x509.UnknownAuthorityError{}}},
+			"certificate from an unknown authority (self-signed?)"},
+		{&url.Error{Op: "Get", URL: "https://mealie.test", Err: &tls.CertificateVerificationError{Err: x509.HostnameError{Host: "mealie.test"}}},
+			"certificate for another name"},
+		{&url.Error{Op: "Get", URL: "https://mealie.test", Err: &tls.CertificateVerificationError{Err: x509.CertificateInvalidError{Reason: x509.Expired}}},
+			"certificate not valid (out of date?)"},
+		{&url.Error{Op: "Get", URL: "https://mealie.test", Err: &tls.CertificateVerificationError{Err: errors.New("x509: something else")}},
+			"certificate not accepted"},
 	} {
-		if got := failKind(tc.err); got != tc.want {
-			t.Errorf("failKind(%v) = %q, want %q", tc.err, got, tc.want)
+		if got := FailKind(tc.err); got != tc.want {
+			t.Errorf("FailKind(%v) = %q, want %q", tc.err, got, tc.want)
 		}
 	}
 }

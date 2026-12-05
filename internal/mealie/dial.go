@@ -69,7 +69,7 @@ func (n *names) resolve(ctx context.Context, host string) ([]string, error) {
 	if !n.stale[host] {
 		n.stale[host] = true
 		// Neither the name nor the addresses go to the log, as with every other failure here.
-		slog.Info("mealie: the name lookup got no answer, using the addresses it was last found at", "kind", failKind(err))
+		slog.Info("mealie: the name lookup got no answer, using the addresses it was last found at", "kind", FailKind(err))
 	}
 	return prev, nil
 }

@@ -323,6 +323,10 @@ func (a *App) test(t api.SettingsTest) {
 	})
 }
 
+// NoCertificate is what Test says of an https server whose certificate the device does not accept: the
+// usual one is a certificate the server signed itself, which Go's checks (the device's) never take.
+const NoCertificate = "reachable, but its https certificate is not accepted (a self-signed one never is)"
+
 // Status is what the setup card says of an address and a token (setup/mealie.go mealieStatus): the
 // version read without the token, then the token tried on one shopping list.
 func Status(ctx context.Context, addr, token string) (bool, string) {
@@ -340,6 +344,8 @@ func Status(ctx context.Context, addr, token string) (bool, string) {
 	switch {
 	case errorsIs(err, mealie.ErrUseHTTPS):
 		return false, "use the https address"
+	case errorsIs(err, mealie.ErrCertificate):
+		return false, NoCertificate
 	case err != nil:
 		return false, "not reachable"
 	case mealie.TooOld(version):
@@ -359,6 +365,8 @@ func Status(ctx context.Context, addr, token string) (bool, string) {
 		return false, "reachable, but with the token it answers with something else than Mealie (a sign-in page in front of it?)"
 	case errorsIs(err, mealie.ErrUseHTTPS):
 		return false, "use the https address"
+	case errorsIs(err, mealie.ErrCertificate):
+		return false, NoCertificate
 	case err != nil:
 		return false, "not reachable"
 	}

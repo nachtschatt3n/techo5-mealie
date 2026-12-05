@@ -9,8 +9,11 @@ package mealie
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
+	"crypto/x509"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"net"
@@ -43,6 +46,11 @@ var (
 	// ErrUseHTTPS is an http address the server answered with a redirect to https. The request is not
 	// sent again, since the token would go out over a connection that was never meant to carry it.
 	ErrUseHTTPS = errors.New("mealie wants the https address")
+	// ErrCertificate is an https server whose certificate this device does not accept: one it signed
+	// itself, one from an authority of its own, one for another name, or one out of date. It is
+	// ErrUnreachable too (errors.Is), so the page says what it says of any server it cannot reach; the
+	// Test button tells it apart. The token is never sent over such a connection.
+	ErrCertificate = fmt.Errorf("%w: its https certificate is not accepted", ErrUnreachable)
 )
 
 const (
@@ -120,14 +128,18 @@ func (c Client) do(ctx context.Context, method, path string, q url.Values, auth 
 			return ctx.Err()
 		}
 		// An error from the transport names the address it dialed, so only its kind is logged.
-		slog.Warn("mealie: no answer", "method", method, "path", path, "kind", failKind(err))
+		kind := FailKind(err)
+		slog.Warn("mealie: no answer", "method", method, "path", path, "kind", kind)
+		if certificate(err) {
+			return ErrCertificate
+		}
 		return ErrUnreachable
 	}
 	defer resp.Body.Close()
 	// One byte past the limit is read, so an answer longer than it is told from one that ends there.
 	raw, err := io.ReadAll(io.LimitReader(resp.Body, most+1))
 	if err != nil {
-		slog.Warn("mealie: an answer that stopped", "method", method, "path", path, "kind", failKind(err))
+		slog.Warn("mealie: an answer that stopped", "method", method, "path", path, "kind", FailKind(err))
 		return ErrUnreachable
 	}
 	if int64(len(raw)) > most {
@@ -156,12 +168,25 @@ func (c Client) do(ctx context.Context, method, path string, q url.Values, auth 
 	return nil
 }
 
-// failKind says what went wrong with a request without the address in the error's text.
-func failKind(err error) string {
+// FailKind says what went wrong with a request without the address in the error's text. The images
+// package logs a picture's failure by it too.
+func FailKind(err error) string {
 	var dns *net.DNSError
 	var op *net.OpError
 	var ne net.Error
+	var unknown x509.UnknownAuthorityError
+	var name x509.HostnameError
+	var invalid x509.CertificateInvalidError
 	switch {
+	// The certificate's: x509's errors name the host and the certificate's subject, so only which one.
+	case errors.As(err, &unknown):
+		return "certificate from an unknown authority (self-signed?)"
+	case errors.As(err, &name):
+		return "certificate for another name"
+	case errors.As(err, &invalid):
+		return "certificate not valid (out of date?)"
+	case certificate(err):
+		return "certificate not accepted"
 	case errors.As(err, &dns):
 		// Only an answer saying the name does not exist is "not found": a lookup that ran out of time on a
 		// slow network is a different problem from a wrong address on the setup page.
@@ -180,6 +205,15 @@ func failKind(err error) string {
 		return "connection closed"
 	}
 	return "other"
+}
+
+// certificate is whether err is the server's certificate not being accepted.
+func certificate(err error) bool {
+	var verify *tls.CertificateVerificationError
+	var unknown x509.UnknownAuthorityError
+	var name x509.HostnameError
+	var invalid x509.CertificateInvalidError
+	return errors.As(err, &verify) || errors.As(err, &unknown) || errors.As(err, &name) || errors.As(err, &invalid)
 }
 
 func (c Client) get(ctx context.Context, path string, q url.Values, out any) error {

@@ -143,7 +143,9 @@ On the page:
   update entity must be titled "Mealie" (it is, when the add-on is installed from the catalog).
 
 The add-on logs to TECHO5's log for it (stdout): a line per connection, settings change and Mealie
-being unreachable or back. It never contains the token, the Mealie address or its name.
+being unreachable or back, and a line when a recipe's picture can't be had. It never contains the
+token, the Mealie address or its name: a failure is logged by its kind (`timeout`, `status 404`,
+`certificate from an unknown authority`, ...).
 
 ## Compatibility
 
