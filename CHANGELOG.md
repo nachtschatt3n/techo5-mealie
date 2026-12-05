@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.1 (unreleased)
+## 1.0.1 (2026-12-05)
 
 From the catalog review (HuskerMinion/techo5-addons#17).
 
