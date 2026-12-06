@@ -115,6 +115,25 @@ func TestRelease1664IsNeverRefused(t *testing.T) {
 	}
 }
 
+// A v1.6.65 device (the name bar's chips, the dots block and the small stepper, #861, #863 and #864)
+// is sent nothing it would refuse, on any view, and the add-on keeps the level it chose (scene.Next).
+func TestRelease1665IsNeverRefused(t *testing.T) {
+	r := newRig(t, rigOpt{version: "v1.6.65"})
+	walk(t, r, func(view string) {
+		if r.page().Type == "" {
+			t.Errorf("%s: no page drawn", view)
+		}
+	})
+	for _, c := range r.rec.Calls() {
+		if strings.HasPrefix(c.Text, "refused") {
+			t.Errorf("%s %s %s", c.Op, c.ID, c.Text)
+		}
+	}
+	if r.a.feat != scene.Next {
+		t.Errorf("features %+v, want %+v", r.a.feat, scene.Next)
+	}
+}
+
 // spaced is whether the page as the stand-in daemon has it holds a list with a spacing or a checkbox icon.
 func spaced(t *testing.T, r *rig) (spacing, icons bool) {
 	t.Helper()

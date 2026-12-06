@@ -16,10 +16,11 @@ import (
 
 func TestFeaturesFor(t *testing.T) {
 	for v, want := range map[string]scene.Features{
-		// v1.6.64 has centered wide labels (#862); no release has the other #720 changes yet.
-		"v1.6.64": scene.V1664, "1.6.64": scene.V1664, "v1.6.65": scene.V1664, "v1.7.0": scene.V1664, "v2.0.0": scene.V1664,
-		"v1.6.64-rc1": scene.V1664,
-		"v1.6.60":     scene.V1660, "1.6.60": scene.V1660, "v1.6.61": scene.V1660, "v1.6.63": scene.V1660,
+		// v1.6.65 has the name bar's chips, the dots block and the small stepper (#861, #863, #864);
+		// v1.6.64 centered wide labels (#862).
+		"v1.6.65": scene.Next, "1.6.65": scene.Next, "v1.6.66": scene.Next, "v1.7.0": scene.Next, "v2.0.0": scene.Next, "v1.6.65-rc1": scene.Next,
+		"v1.6.64": scene.V1664, "1.6.64": scene.V1664, "v1.6.64-rc1": scene.V1664,
+		"v1.6.60": scene.V1660, "1.6.60": scene.V1660, "v1.6.61": scene.V1660, "v1.6.63": scene.V1660,
 		"v1.6.60-rc1": scene.V1660,
 		"v1.6.58":     scene.V1658, "1.6.58": scene.V1658, "v1.6.59": scene.V1658, "v1.6.58-rc1": scene.V1658,
 		"v1.6.57": scene.Legacy, "v1.6.55": scene.Legacy, "1.5.99": scene.Legacy, "0.0.1": scene.Legacy,

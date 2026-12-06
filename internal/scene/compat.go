@@ -24,22 +24,20 @@ import (
 //     refused as bad_request) and draws a list row's MDI icon icon-sized rather than a button tall. Before
 //     it the checkbox rows go back to a box character before the words (BoxOpen, BoxChecked), so they
 //     stay a line tall there too.
-//   - The upstream PR addon-bar-chips (#861, not in a release yet) adds a page's chips for its name
-//     bar (Block.Bar). Before it a scene with "bar" is refused as bad_request ("json: unknown field
+//   - v1.6.65 added a page's chips for its name bar (Block.Bar, #861). Before it a scene with "bar" is refused as bad_request ("json: unknown field
 //     \"bar\""), and the view chips lead the view's first row as before.
 //   - v1.6.64 draws a button's or a chip's icon and label in its middle when a weight makes it wider
 //     than they are (#862). Before it they are drawn from its start, nothing is refused, so only the
 //     version tells: without it Back, Next and Start stay at their own widths (centered that way)
 //     instead of native's (Features.CenterLabels).
-//   - The upstream PR addon-dots (#863, not in a release yet) adds the dots block (BlockDots, its
-//     "count"). Before it a scene with one is refused as bad_request ("json: unknown field
+//   - v1.6.65 added the dots block (BlockDots, its "count", #863). Before it a scene with one is refused as bad_request ("json: unknown field
 //     \"count\""), and the step page's dots are chips with dot icons, a window of layout.L.Dots.
-//   - The small stepper (a stepper's size "small", as tall as a chip) is upstream PR #864
-//     (addon-compact-stepper), in no release yet. Before it a stepper with a size is refused as bad_request ("the stepper servings
-//     has no size"), and the servings are a stepper of the default size, a button tall.
+//   - v1.6.65 added the small stepper (a stepper's size "small", as tall as a chip, #864). Before it a
+//     stepper with a size is refused as bad_request ("the stepper servings has no size"), and the
+//     servings are a stepper of the default size, a button tall.
 //   - The line card (scene.set's "form": "line" for the card, the card as one line by the clock) is
-//     upstream PR addon-card-line, in no release, so its API is not in the TECHO5 module the add-on
-//     builds against: the add-on sends the card, a box along the foot under the add-on's name, to every
+//     upstream PR addon-card-line, in no release (v1.6.65 does not have it), so its API is not in the
+//     TECHO5 module the add-on builds against: the add-on sends the card, a box along the foot under the add-on's name, to every
 //     device. 1.0.x sent a line to a development build that had it; that comes back when a release has
 //     it.
 //   - Everything else it uses (the block types, the icon/row/stepper rules, the limits, hello's welcome,
@@ -62,20 +60,18 @@ type Features struct {
 }
 
 // Full is every feature: a device with the four #720 changes the add-on uses (the name bar's chips,
-// centered wide labels, the dots block and the small stepper). Only centered wide labels are in a
-// release (v1.6.64); the others are taken by a development build that has them.
+// centered wide labels, the dots block and the small stepper). v1.6.64 has centered wide labels,
+// v1.6.65 the other three. A development build gets it too (FeaturesFor).
 var Full = Features{SectionColors: true, ListSpacing: true, BarChips: true, CenterLabels: true, Dots: true,
 	SmallStepper: true}
 
-// Next is a device on the first TECHO5 release with the name bar's chips (#861), the dots block (#863)
-// and the small stepper (#864): every feature, Full. That release is not out, so FeaturesFor gives Next
-// to no version yet; once its number is known, a case for it above v1.6.64's is all that changes here.
-// Until then it is the level the scenes are checked at against a build of upstream main with #861 and
-// #864 (test/compat, CI), and the level of the README's one-line pictures.
+// Next is a device on v1.6.65 or later, the first TECHO5 release with the name bar's chips (#861), the
+// dots block (#863) and the small stepper (#864): every feature, Full. CI checks the scenes at this
+// level with v1.6.65's own decoder (test/compat), and the README's pictures are drawn at it.
 var Next = Full
 
-// V1664 is a device on v1.6.64 or later, up to the release that brings the rest of the #720 changes:
-// centered wide labels (#862), but no name bar chips, dots block, small stepper or line card.
+// V1664 is a device on v1.6.64: centered wide labels (#862), but no name bar chips, dots block, small
+// stepper or line card.
 var V1664 = Features{SectionColors: true, ListSpacing: true, CenterLabels: true}
 
 // V1660 is a device on v1.6.60 to v1.6.63.
@@ -101,8 +97,9 @@ func FeaturesFor(version string) Features {
 	switch {
 	case !release(version):
 		return Full
+	case atLeast(version, 1, 6, 65):
+		return Next
 	case atLeast(version, 1, 6, 64):
-		// TODO: the release with #861, #863 and #864 gets Next, in a case of its own above this one.
 		return V1664
 	case atLeast(version, 1, 6, 60):
 		return V1660

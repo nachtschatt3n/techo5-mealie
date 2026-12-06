@@ -6,7 +6,8 @@
 //
 // -device-version is the TECHO5 release the stand-in daemon's welcome names, which decides what the
 // add-on sends (scene.FeaturesFor): v1.6.55 for one whose scenes have no section
-// colors; v1.6.58 for one with colors but no list spacing (v1.6.60); v1.6.64 for centered wide labels.
+// colors; v1.6.58 for one with colors but no list spacing (v1.6.60); v1.6.64 for centered wide labels;
+// v1.6.65 for the name bar's chips, the dots and the small stepper.
 //
 //	scenedump [-fixtures test/parity/fixtures] [-out out/addon-scenes] [-size show5|show8|portrait|all] [-lang en|de] [-device-version v1.6.60]
 package main

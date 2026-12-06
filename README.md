@@ -21,9 +21,8 @@ The card over the clock, and the same pages on the smaller Echo Show 5:
 | ![Tonight: Lentil curry, 5 to buy](docs/screenshots/card-show8.png) | ![A cooking step on the Show 5](docs/screenshots/step-show5.png) |
 
 The pictures are drawn by TECHO5's own renderer from made-up data (see [Screenshots](#screenshots)).
-A TECHO5 release with [#861](https://github.com/HuskerMinion/techo5/pull/861) draws the page as above;
-releases before it (v1.6.64 on) draw the view chips as a row under the name bar, as in
-[these pictures](docs/screenshots/v1.6.64/).
+TECHO5 v1.6.65 and later draw the page as above; v1.6.64 draws the view chips as a row under the name
+bar, as in [these pictures](docs/screenshots/v1.6.64/).
 
 ## What it does
 
@@ -160,9 +159,9 @@ refused; on an older release that part looks a little different.
 | Feature | TECHO5 | Without it |
 |---|---|---|
 | Back, Next and Start as wide as the native buttons, labels centered ([#862](https://github.com/HuskerMinion/techo5/pull/862)) | v1.6.64 | They are as wide as their words. |
-| The view chips (Shopping, Plan, Cooking) in the page's name bar ([#861](https://github.com/HuskerMinion/techo5/pull/861)) | not released yet | They lead the page's first row (as in the [v1.6.64 pictures](docs/screenshots/v1.6.64/)). |
-| Page dots under a recipe's steps, tapped to go to a step ([#863](https://github.com/HuskerMinion/techo5/pull/863)) | not released yet | Small chips with a dot each. |
-| A small servings stepper, as tall as a chip ([#864](https://github.com/HuskerMinion/techo5/pull/864)) | not released yet | The regular stepper, a button tall. |
+| The view chips (Shopping, Plan, Cooking) in the page's name bar ([#861](https://github.com/HuskerMinion/techo5/pull/861)) | v1.6.65 | They lead the page's first row (as in the [v1.6.64 pictures](docs/screenshots/v1.6.64/)). |
+| Page dots under a recipe's steps, tapped to go to a step ([#863](https://github.com/HuskerMinion/techo5/pull/863)) | v1.6.65 | Small chips with a dot each. |
+| A small servings stepper, as tall as a chip ([#864](https://github.com/HuskerMinion/techo5/pull/864)) | v1.6.65 | The regular stepper, a button tall. |
 
 | | |
 |---|---|
@@ -225,8 +224,8 @@ CI (`.github/workflows/build.yml`) runs on every push:
 - every page and card scene at each feature level, read with TECHO5 v1.6.64's own strict decoder and
   `ValidScene` (`test/compat`, a module of its own that pins that release): the levels up to v1.6.64's
   must be taken whole;
-- the same scenes read by a build of TECHO5's main branch with #861 and #864 on top, until a release
-  has them: the levels up to the one for that release (`scene.Next`) must be taken whole;
+- the same scenes read with TECHO5 v1.6.65's decoder: the levels up to that release's (`scene.Next`)
+  must be taken whole;
 - the release build and `addon.json` checked with `mkcatalog -manifest`;
 - on Linux, the scripted session of `test/fake/run.sh` under `techo5-addon-fake` (the device's own
   socket server, scene checks and renderer) against fakemealie, on the Show 5 and the Show 8;
@@ -237,9 +236,8 @@ CI (`.github/workflows/build.yml`) runs on every push:
 `test/fake/screenshots.sh` draws the pictures (Linux), against fakemealie's made-up fixtures with the
 plan moved to the day it runs, with the page named as the catalog names the add-on. CI draws two sets:
 
-- `docs/screenshots/`, the view chips in the name bar: a build of TECHO5's main branch with #861 and
-  #864 on top (#863 is in main), until a release has them. Its fake says no release, so the add-on sends
-  every feature. From the CI artifact's `out/screenshots-next/`.
+- `docs/screenshots/`, the view chips in the name bar: TECHO5 v1.6.65's `techo5-addon-fake`, told to
+  say that version. From the CI artifact's `out/screenshots-next/`.
 - `docs/screenshots/v1.6.64/`: TECHO5 v1.6.64's `techo5-addon-fake`, told to say that version. From
   `out/screenshots/`.
 
@@ -247,14 +245,12 @@ To renew them, take the PNGs from the latest run's `fake-<sha>` artifact.
 
 ### The TECHO5 module
 
-**A dependency to know about:** the add-on's Go code takes TECHO5's add-on API (`pkg/addonapi`) not from
-a TECHO5 release but from a commit on the author's TECHO5 fork,
-[nachtschatt3n/techo5@17637076](https://github.com/nachtschatt3n/techo5/commit/17637076a841): v1.6.63
-with the #720 pull requests (#861 to #864 and the line card) on top. go.mod names it with a `replace`,
-and Go fetches it through the public module proxy like any other module, so a build needs nothing
-local. Only the API's types come from there: what is sent to a device is chosen by that device's
-release, as [Compatibility](#compatibility) says. Once a TECHO5 release has those pull requests, the
-`replace` goes and go.mod names the release.
+The add-on's Go code takes TECHO5's add-on API (`pkg/addonapi`) from the TECHO5 v1.6.65 release.
+TECHO5's Go module lives in `echod/` and has no module tags, so go.mod names the release's commit
+([be4e4739](https://github.com/HuskerMinion/techo5/commit/be4e473938336505d4f94be0302f2024474d5fff)) as
+a pseudo-version, and Go fetches it through the public module proxy; there is no `replace`. Only the
+API's types come from there: what is sent to a device is chosen by that device's release, as
+[Compatibility](#compatibility) says, so v1.6.64 keeps working.
 
 ### Releases
 
@@ -285,7 +281,7 @@ test/parity/fixtures  made-up Mealie answers the tests and scenes are built from
 test/fake             the scripted run and the screenshots under techo5-addon-fake (Linux)
 test/compat           the scenes read with TECHO5 v1.6.64's add-on API
 blueprints            the Home Assistant voice blueprint
-docs/screenshots      the pictures above; v1.6.64/ as releases before #861 draw them
+docs/screenshots      the pictures above; v1.6.64/ as v1.6.64 draws them
 ```
 
 ## Credits and license

@@ -1,20 +1,21 @@
 # Changelog
 
-## 1.1.0 (unreleased)
+## 1.1.0 (2026-12-06)
 
-For the first TECHO5 release with #861 (the view chips in the name bar), #863 (the dots block) and
-#864 (the small stepper).
+For TECHO5 v1.6.65, the first release with #861 (the view chips in the name bar), #863 (the dots block)
+and #864 (the small stepper).
 
-- Built against that TECHO5 release instead of the commit on the author's fork: go.mod names the
-  release and the `replace` is gone. *(To do on release day; until then still the fork commit.)*
-- That release and later ones get the name bar's chips, the page dots and the small servings stepper
-  (`scene.Next`); v1.6.64 up to it get what they got before.
+- Built against TECHO5 v1.6.65 instead of the commit on the author's fork: go.mod names the release
+  (its commit, as a pseudo-version) and the `replace` is gone.
+- v1.6.65 and later get the name bar's chips, the page dots and the small servings stepper
+  (`scene.Next`); v1.6.64 gets what it got before, and 1.1.0 still needs v1.6.64 or later. 1.0.1 did
+  not know v1.6.65 and sent it the v1.6.64 page, with the view chips in a row under the name bar.
 - The card is the card on every device: the line card (`"form": "line"`, the card as one line by the
   clock) is not in a TECHO5 release, so its API is not in the module the add-on now builds against.
   1.0.x drew it on a development build that had it; it comes back once a release has it.
-- The README's pictures show the page as that release draws it, with the view chips in the name bar;
+- The README's pictures show the page as v1.6.65 draws it, with the view chips in the name bar;
   the v1.6.64 pictures are kept in `docs/screenshots/v1.6.64/`.
-- CI reads every scene with that release's decoder as well as v1.6.64's, and draws both sets of
+- CI reads every scene with v1.6.65's decoder as well as v1.6.64's, and draws both sets of
   pictures.
 
 ## 1.0.1 (2026-12-05)
