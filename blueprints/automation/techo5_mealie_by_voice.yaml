@@ -14,7 +14,7 @@ blueprint:
 
     <details><summary>Good to know</summary>
 
-    Every TECHO5 device with the Mealie add-on is covered by one automation (the guard looks for the device's add-on update entity titled "Mealie"), and the answer comes back on the device that heard it. The add-on answers in JSON text, read here with `from_json`. Do not run two automations for the same sentences at once: only one of them would answer.
+    Every TECHO5 device with the Mealie add-on is covered by one automation (the guard looks for the device's add-on update entity titled "Mealie"), and the answer comes back on the device that heard it. The add-on answers in JSON text, read here with `from_json`. It answers in German when the sentence was heard in German, otherwise in English. Do not run two automations for the same sentences at once: only one of them would answer.
 
     </details>
   domain: automation
@@ -81,7 +81,7 @@ blueprint:
           multiple: true
     step_sentences:
       name: Go to step sentences
-      description: What to say to jump to a step. The number is whatever follows "step" (or "Schritt"), as digits or as an English or German word from one to twenty. The answer is in English.
+      description: What to say to jump to a step. The number is whatever follows "step" (or "Schritt"), as digits or as an English or German word from one to twenty.
       default:
         - "[go to|to] step {n}"
         - "[geh|gehe] zu Schritt {n}"
@@ -147,6 +147,8 @@ conditions:
        | select('string') | select('match', 'Mealie(:|$)') | list | count > 0 }}
 variables:
   node: "{{ device_attr(trigger.device_id, 'name') | slugify }}"
+  # Answer in the language the sentence was heard in: German for "de", "de-DE", "de-AT" ..., else English.
+  de: "{{ (trigger.user_input.language | default('en') | string | lower)[:2] == 'de' }}"
   step: >-
     {%- if trigger.id == 'step' -%}
       {%- set words = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7,
@@ -185,18 +187,23 @@ actions:
           - choose:
               - conditions: "{{ shown is none }}"
                 sequence:
-                  - set_conversation_response: "I could not open the Mealie page. Is Mealie set up on this device?"
+                  - set_conversation_response: >-
+                      {{ 'Ich konnte die Mealie-Seite nicht öffnen. Ist Mealie auf diesem Gerät eingerichtet?' if de
+                         else 'I could not open the Mealie page. Is Mealie set up on this device?' }}
               - conditions: "{{ shown.page == 'cooking' }}"
                 sequence:
-                  - set_conversation_response: "Cooking {{ shown.title }}."
+                  - set_conversation_response: "{{ ('Wir kochen ' if de else 'Cooking ') ~ shown.title ~ '.' }}"
               - conditions: "{{ trigger.id == 'today' }}"
                 sequence:
-                  - set_conversation_response: "Nothing is planned for today."
+                  - set_conversation_response: "{{ 'Für heute ist nichts geplant.' if de else 'Nothing is planned for today.' }}"
             default:
-              - set_conversation_response: "Here is the {{ 'meal plan' if shown.page == 'plan' else 'shopping list' }}."
+              - set_conversation_response: >-
+                  {%- if de -%}Hier ist {{ 'der Essensplan' if shown.page == 'plan' else 'die Einkaufsliste' }}.
+                  {%- else -%}Here is the {{ 'meal plan' if shown.page == 'plan' else 'shopping list' }}.
+                  {%- endif -%}
       - conditions: "{{ step == '' }}"
         sequence:
-          - set_conversation_response: "Which step?"
+          - set_conversation_response: "{{ 'Welcher Schritt?' if de else 'Which step?' }}"
     default:
       - action: "esphome.{{ node }}_addon_command"
         data:
@@ -220,12 +227,12 @@ actions:
           moved: "{{ (resp.text | from_json) if resp is defined and resp.text is defined else none }}"
       - set_conversation_response: >-
           {%- if moved is none -%}
-            {%- if trigger.id == 'timer' -%}There is no timer to start.
-            {%- elif trigger.id == 'step' -%}I can't go to step {{ step }}.
-            {%- else -%}Nothing is being cooked on this device.
+            {%- if trigger.id == 'timer' -%}{{ 'Hier gibt es keinen Timer zum Starten.' if de else 'There is no timer to start.' }}
+            {%- elif trigger.id == 'step' -%}{{ ('Zu Schritt ' ~ step ~ ' kann ich nicht gehen.') if de else ("I can't go to step " ~ step ~ ".") }}
+            {%- else -%}{{ 'Auf diesem Gerät wird gerade nichts gekocht.' if de else 'Nothing is being cooked on this device.' }}
             {%- endif -%}
-          {%- elif trigger.id == 'timer' -%}Timer started.
-          {%- elif moved.step | int(0) == 0 -%}Here are the ingredients.
-          {%- else -%}Step {{ moved.step }}: {{ moved.text }}
+          {%- elif trigger.id == 'timer' -%}{{ 'Timer gestartet.' if de else 'Timer started.' }}
+          {%- elif moved.step | int(0) == 0 -%}{{ 'Hier sind die Zutaten.' if de else 'Here are the ingredients.' }}
+          {%- else -%}{{ 'Schritt' if de else 'Step' }} {{ moved.step }}: {{ moved.text }}
           {%- endif -%}
 mode: queued
