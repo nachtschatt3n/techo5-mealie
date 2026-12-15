@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The voice blueprint answers in German when the sentence was heard in German (the conversation's
+  language, `de` or `de-*`), and in English otherwise, as before. The sentences it listens for are
+  unchanged.
+
 ## 1.1.0 (2026-12-06)
 
 For TECHO5 v1.6.65, the first release with #861 (the view chips in the name bar), #863 (the dots block)
