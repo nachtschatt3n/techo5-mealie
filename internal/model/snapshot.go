@@ -23,6 +23,7 @@ type Snapshot struct {
 	CookShown bool
 	Shop      ShopSnap
 	Plan      PlanSnap
+	Recipes   RecipesSnap
 	Cook      CookSnap
 	// Tonight is the name of today's recipe to cook, for the card over the clock; "" for none.
 	Tonight string
@@ -76,6 +77,22 @@ type PlanSnap struct {
 	Cols   []PlanCol
 	Window int
 	Empty  bool
+	// Thumbs are the thumbnails put, by their address: the image's name.
+	Thumbs map[string]string
+}
+
+// RecipesSnap is the Recipes view's data, while that view is on the page.
+type RecipesSnap struct {
+	FeedSnap
+	Filters []RecipeFilter
+	Filter  string // the chosen one's Key
+	Empty   bool   // Mealie has no recipes at all
+	// Searching is the letter keys on the page in place of the filters, Query what is typed.
+	Searching bool
+	Query     string
+	// Rows are the recipes on this page of the list, from Offset; Total is how many the filter lets through.
+	Rows          []RecipeRow
+	Offset, Total int
 	// Thumbs are the thumbnails put, by their address: the image's name.
 	Thumbs map[string]string
 }
@@ -171,6 +188,10 @@ func (m *Model) Snapshot(fallbackList string) Snapshot {
 		Empty: m.plan.data.Empty(), Thumbs: map[string]string{}}
 	for k, v := range m.thumbs() {
 		s.Plan.Thumbs[k] = v
+	}
+
+	if m.view == Recipes {
+		s.Recipes = m.recipesSnap()
 	}
 
 	if e, ok := m.TonightFromPlan(); ok {

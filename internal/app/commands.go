@@ -70,7 +70,7 @@ func (a *App) command(c api.CommandEvent) {
 // Mealie has said the name, within CommandWait.
 func (a *App) show(page, recipe string, reply func(bool, string)) {
 	switch page {
-	case "shopping", "plan", "today", "recipe", "cooking":
+	case "shopping", "plan", "recipes", "today", "recipe", "cooking":
 	default:
 		reply(false, fmt.Sprintf("mealie: unknown page %q", page))
 		return
@@ -123,6 +123,11 @@ func (a *App) show(page, recipe string, reply func(bool, string)) {
 		m.SetView(model.Plan)
 		open()
 		answer(ShowAnswer{Page: "plan"})
+	case "recipes":
+		m.SetView(model.Recipes)
+		m.Search(recipe != "", recipe)
+		open()
+		answer(ShowAnswer{Page: "recipes"})
 	case "recipe":
 		a.spawnFor(conn, func() func() {
 			ctx, cancel := a.ctx(a.opt.CommandWait)

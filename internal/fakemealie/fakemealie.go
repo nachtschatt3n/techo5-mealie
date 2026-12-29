@@ -16,6 +16,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -48,20 +49,23 @@ func (r Request) String() string {
 
 // Fake is the made-up server.
 type Fake struct {
-	mu       sync.Mutex
-	token    string
-	lists    json.RawMessage
-	list     map[string]map[string]any // by list id, the list as a document
-	plans    []map[string]any
-	recipes  map[string]json.RawMessage // by slug and by id
-	about    json.RawMessage
-	status   map[string]int
-	delay    map[string]time.Duration
-	redirect bool
-	flaky    int
-	log      []Request
-	quit     chan struct{}
-	once     sync.Once
+	mu      sync.Mutex
+	token   string
+	lists   json.RawMessage
+	list    map[string]map[string]any // by list id, the list as a document
+	plans   []map[string]any
+	recipes map[string]json.RawMessage // by slug and by id
+	about   json.RawMessage
+	// listed is the recipe list by name (recipes.json), favorites the user's (favorites.json).
+	listed    []json.RawMessage
+	favorites json.RawMessage
+	status    map[string]int
+	delay     map[string]time.Duration
+	redirect  bool
+	flaky     int
+	log       []Request
+	quit      chan struct{}
+	once      sync.Once
 	// Now is the clock the log is stamped with.
 	Now func() time.Time
 }
@@ -76,7 +80,7 @@ func New(token string) (*Fake, error) {
 }
 
 // NewFrom is a fake with the fixtures in fsys (lists.json, list-<id>.json, mealplans.json,
-// recipe-<slug>.json, about.json), taking token (Token when "").
+// recipe-<slug>.json, recipes.json, favorites.json, about.json), taking token (Token when "").
 func NewFrom(fsys fs.FS, token string) (*Fake, error) {
 	if token == "" {
 		token = Token
@@ -90,6 +94,20 @@ func NewFrom(fsys fs.FS, token string) (*Fake, error) {
 	if f.about, err = fs.ReadFile(fsys, "about.json"); err != nil {
 		return nil, err
 	}
+	if f.favorites, err = fs.ReadFile(fsys, "favorites.json"); err != nil {
+		return nil, err
+	}
+	rb, err := fs.ReadFile(fsys, "recipes.json")
+	if err != nil {
+		return nil, err
+	}
+	var listed struct {
+		Items []json.RawMessage `json:"items"`
+	}
+	if err := json.Unmarshal(rb, &listed); err != nil {
+		return nil, err
+	}
+	f.listed = listed.Items
 	var ls struct {
 		Items []struct {
 			ID string `json:"id"`
@@ -323,6 +341,10 @@ func (f *Fake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		f.item(w, r, strings.TrimPrefix(path, "/api/households/shopping/items/"))
 	case path == "/api/households/mealplans" && r.Method == http.MethodGet:
 		f.mealplans(w, r)
+	case path == "/api/recipes" && r.Method == http.MethodGet:
+		f.recipeList(w, r)
+	case path == "/api/users/self/favorites" && r.Method == http.MethodGet:
+		writeJSON(w, f.favorites)
 	case strings.HasPrefix(path, "/api/recipes/") && r.Method == http.MethodGet:
 		f.mu.Lock()
 		b, ok := f.recipes[strings.TrimPrefix(path, "/api/recipes/")]
@@ -408,6 +430,20 @@ func (f *Fake) mealplans(w http.ResponseWriter, r *http.Request) {
 	f.mu.Unlock()
 	sort.SliceStable(out, func(i, j int) bool { return fmt.Sprint(out[i]["date"]) < fmt.Sprint(out[j]["date"]) })
 	b, _ := json.Marshal(map[string]any{"page": 1, "perPage": -1, "total": len(out), "totalPages": 1, "items": out})
+	writeJSON(w, b)
+}
+
+// recipeList answers one page of the recipe list.
+func (f *Fake) recipeList(w http.ResponseWriter, r *http.Request) {
+	page, _ := strconv.Atoi(r.URL.Query().Get("page"))
+	per, _ := strconv.Atoi(r.URL.Query().Get("perPage"))
+	n := len(f.listed)
+	from, to := 0, n
+	if per > 0 {
+		from = min(max(page-1, 0)*per, n)
+		to = min(from+per, n)
+	}
+	b, _ := json.Marshal(map[string]any{"page": max(page, 1), "per_page": per, "total": n, "items": f.listed[from:to]})
 	writeJSON(w, b)
 }
 

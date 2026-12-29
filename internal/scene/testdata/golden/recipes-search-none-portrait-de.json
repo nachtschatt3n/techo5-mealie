@@ -1,0 +1,269 @@
+{
+ "type": "column",
+ "children": [
+  {
+   "type": "list",
+   "id": "list_saa198026f420_0",
+   "weight": 1,
+   "spacing": "small",
+   "sections": [
+    {
+     "items": [
+      {
+       "type": "text",
+       "text": "Kein Rezept gefunden",
+       "max_lines": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "column",
+   "children": [
+    {
+     "type": "row",
+     "children": [
+      {
+       "type": "text",
+       "id": "typed",
+       "weight": 1,
+       "text": "xyz_",
+       "bold": true,
+       "max_lines": 1
+      },
+      {
+       "type": "chip",
+       "id": "search_close",
+       "label": "Schließen"
+      }
+     ]
+    },
+    {
+     "type": "row",
+     "children": [
+      {
+       "type": "chip",
+       "id": "key_a",
+       "weight": 1,
+       "label": "A"
+      },
+      {
+       "type": "chip",
+       "id": "key_b",
+       "weight": 1,
+       "label": "B"
+      },
+      {
+       "type": "chip",
+       "id": "key_c",
+       "weight": 1,
+       "label": "C"
+      },
+      {
+       "type": "chip",
+       "id": "key_d",
+       "weight": 1,
+       "label": "D"
+      },
+      {
+       "type": "chip",
+       "id": "key_e",
+       "weight": 1,
+       "label": "E"
+      },
+      {
+       "type": "chip",
+       "id": "key_f",
+       "weight": 1,
+       "label": "F"
+      }
+     ],
+     "spacing": "small"
+    },
+    {
+     "type": "row",
+     "children": [
+      {
+       "type": "chip",
+       "id": "key_g",
+       "weight": 1,
+       "label": "G"
+      },
+      {
+       "type": "chip",
+       "id": "key_h",
+       "weight": 1,
+       "label": "H"
+      },
+      {
+       "type": "chip",
+       "id": "key_i",
+       "weight": 1,
+       "label": "I"
+      },
+      {
+       "type": "chip",
+       "id": "key_j",
+       "weight": 1,
+       "label": "J"
+      },
+      {
+       "type": "chip",
+       "id": "key_k",
+       "weight": 1,
+       "label": "K"
+      },
+      {
+       "type": "chip",
+       "id": "key_l",
+       "weight": 1,
+       "label": "L"
+      }
+     ],
+     "spacing": "small"
+    },
+    {
+     "type": "row",
+     "children": [
+      {
+       "type": "chip",
+       "id": "key_m",
+       "weight": 1,
+       "label": "M"
+      },
+      {
+       "type": "chip",
+       "id": "key_n",
+       "weight": 1,
+       "label": "N"
+      },
+      {
+       "type": "chip",
+       "id": "key_o",
+       "weight": 1,
+       "label": "O"
+      },
+      {
+       "type": "chip",
+       "id": "key_p",
+       "weight": 1,
+       "label": "P"
+      },
+      {
+       "type": "chip",
+       "id": "key_q",
+       "weight": 1,
+       "label": "Q"
+      },
+      {
+       "type": "chip",
+       "id": "key_r",
+       "weight": 1,
+       "label": "R"
+      }
+     ],
+     "spacing": "small"
+    },
+    {
+     "type": "row",
+     "children": [
+      {
+       "type": "chip",
+       "id": "key_s",
+       "weight": 1,
+       "label": "S"
+      },
+      {
+       "type": "chip",
+       "id": "key_t",
+       "weight": 1,
+       "label": "T"
+      },
+      {
+       "type": "chip",
+       "id": "key_u",
+       "weight": 1,
+       "label": "U"
+      },
+      {
+       "type": "chip",
+       "id": "key_v",
+       "weight": 1,
+       "label": "V"
+      },
+      {
+       "type": "chip",
+       "id": "key_w",
+       "weight": 1,
+       "label": "W"
+      },
+      {
+       "type": "chip",
+       "id": "key_x",
+       "weight": 1,
+       "label": "X"
+      }
+     ],
+     "spacing": "small"
+    },
+    {
+     "type": "row",
+     "children": [
+      {
+       "type": "chip",
+       "id": "key_y",
+       "weight": 1,
+       "label": "Y"
+      },
+      {
+       "type": "chip",
+       "id": "key_z",
+       "weight": 1,
+       "label": "Z"
+      },
+      {
+       "type": "chip",
+       "id": "key_space",
+       "weight": 2,
+       "label": "Leer"
+      },
+      {
+       "type": "chip",
+       "id": "key_del",
+       "weight": 1,
+       "icon": "mdi:backspace-outline"
+      },
+      {
+       "type": "chip",
+       "id": "key_clear",
+       "weight": 1,
+       "icon": "mdi:close"
+      }
+     ],
+     "spacing": "small"
+    }
+   ],
+   "spacing": "small"
+  }
+ ],
+ "spacing": "small",
+ "bar": [
+  {
+   "type": "chip",
+   "id": "view_shopping",
+   "label": "Einkauf"
+  },
+  {
+   "type": "chip",
+   "id": "view_plan",
+   "label": "Plan"
+  },
+  {
+   "type": "chip",
+   "id": "view_recipes",
+   "label": "Rezepte",
+   "selected": true
+  }
+ ]
+}

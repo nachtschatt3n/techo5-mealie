@@ -1,0 +1,218 @@
+{
+ "page": 1,
+ "per_page": 500,
+ "total": 14,
+ "total_pages": 1,
+ "items": [
+  {
+   "id": "id-apple-cake",
+   "slug": "apple-cake",
+   "name": "Apple cake",
+   "image": "k-apple-cake",
+   "totalTimeSeconds": 3600,
+   "recipeCategory": [
+    {
+     "id": "cat-baking",
+     "name": "Baking",
+     "slug": "baking"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "r-banana-bread",
+   "slug": "banana-bread",
+   "name": "Banana bread",
+   "image": "k1",
+   "totalTimeSeconds": 4200,
+   "recipeCategory": [
+    {
+     "id": "cat-baking",
+     "name": "Baking",
+     "slug": "baking"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "r-bean-chili",
+   "slug": "bean-chili",
+   "name": "Bean chili",
+   "image": "k1",
+   "totalTimeSeconds": 5400,
+   "recipeCategory": [
+    {
+     "id": "cat-dinner",
+     "name": "Dinner",
+     "slug": "dinner"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "r-carrot-salad",
+   "slug": "carrot-salad",
+   "name": "Carrot salad",
+   "image": "k1",
+   "totalTimeSeconds": 900,
+   "recipeCategory": [
+    {
+     "id": "cat-salads",
+     "name": "Salads",
+     "slug": "salads"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "r-cheese-omelette",
+   "slug": "cheese-omelette",
+   "name": "Cheese omelette",
+   "image": "k1",
+   "totalTimeSeconds": 600,
+   "recipeCategory": [
+    {
+     "id": "cat-breakfast",
+     "name": "Breakfast",
+     "slug": "breakfast"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "r-flatbread",
+   "slug": "flatbread",
+   "name": "Flatbread",
+   "image": "k1",
+   "totalTimeSeconds": 2700,
+   "recipeCategory": [
+    {
+     "id": "cat-baking",
+     "name": "Baking",
+     "slug": "baking"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "r-fried-rice",
+   "slug": "fried-rice",
+   "name": "Fried rice",
+   "image": "k1",
+   "totalTimeSeconds": 1500,
+   "recipeCategory": [
+    {
+     "id": "cat-dinner",
+     "name": "Dinner",
+     "slug": "dinner"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "r-granola",
+   "slug": "granola",
+   "name": "Granola",
+   "image": "k1",
+   "totalTimeSeconds": 2400,
+   "recipeCategory": [
+    {
+     "id": "cat-breakfast",
+     "name": "Breakfast",
+     "slug": "breakfast"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "id-lentil-curry",
+   "slug": "lentil-curry",
+   "name": "Lentil curry",
+   "image": "k-lentil-curry",
+   "totalTimeSeconds": 2700,
+   "recipeCategory": [
+    {
+     "id": "cat-dinner",
+     "name": "Dinner",
+     "slug": "dinner"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "r-mushroom-risotto",
+   "slug": "mushroom-risotto",
+   "name": "Mushroom risotto",
+   "image": "k1",
+   "totalTimeSeconds": 2700,
+   "recipeCategory": [
+    {
+     "id": "cat-dinner",
+     "name": "Dinner",
+     "slug": "dinner"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "id-pancakes",
+   "slug": "pancakes",
+   "name": "Pancakes",
+   "image": "k-pancakes",
+   "totalTimeSeconds": 1200,
+   "recipeCategory": [
+    {
+     "id": "cat-breakfast",
+     "name": "Breakfast",
+     "slug": "breakfast"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "r-potato-soup",
+   "slug": "potato-soup",
+   "name": "Potato soup",
+   "image": "k1",
+   "totalTimeSeconds": 3000,
+   "recipeCategory": [
+    {
+     "id": "cat-soups",
+     "name": "Soups",
+     "slug": "soups"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "r-roast-vegetables-with-herbs-and-lemon",
+   "slug": "roast-vegetables-with-herbs-and-lemon",
+   "name": "Roast vegetables with herbs and lemon",
+   "image": "k1",
+   "totalTimeSeconds": 3600,
+   "recipeCategory": [
+    {
+     "id": "cat-dinner",
+     "name": "Dinner",
+     "slug": "dinner"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "id-soup",
+   "slug": "tomato-soup",
+   "name": "Tomato soup",
+   "image": "",
+   "totalTimeSeconds": 2700,
+   "recipeCategory": [
+    {
+     "id": "cat-soups",
+     "name": "Soups",
+     "slug": "soups"
+    }
+   ],
+   "tags": []
+  }
+ ]
+}

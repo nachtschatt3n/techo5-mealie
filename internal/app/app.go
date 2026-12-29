@@ -318,6 +318,9 @@ func (a *App) fetch(f model.Fetch) {
 		case model.FetchPlan:
 			entries, err := f.Client.Plan(ctx, f.From, f.To, true)
 			return func() { a.m.PlanDone(f, entries, err) }
+		case model.FetchRecipes:
+			rs, err := f.Client.Recipes(ctx)
+			return func() { a.m.RecipesDone(f, rs, err) }
 		default:
 			r, err := f.Client.Recipe(ctx, f.Slug)
 			return func() { a.m.RecipeDone(f, r, err) }
@@ -631,6 +634,19 @@ func (a *App) touch(id string) {
 			a.nav++
 			m.OpenRecipe(e.Recipe.Slug, e.StartScale())
 		}
+	case scene.KindRecipe:
+		if r, ok := m.RecipeByKey(p.Key); ok {
+			a.nav++
+			m.OpenRecipe(r.Slug, 1)
+		}
+	case scene.KindFilter:
+		m.FilterRecipes(p.Key)
+	case scene.KindSearch:
+		m.Search(true, "")
+	case scene.KindSearchClose:
+		m.Search(false, "")
+	case scene.KindKey:
+		m.Type(p.Key)
 	case scene.KindFinish:
 		a.nav++
 		m.Finish()
@@ -751,7 +767,7 @@ func (a *App) swipe(dir string) {
 	}
 }
 
-// back is the back gesture: a step back while cooking, from the overview to the plan, else the page
+// back is the back gesture: a step back while cooking, from the overview to the view it was opened from, else the page
 // put away.
 func (a *App) back() {
 	if a.m.View() == model.Cooking {
@@ -761,7 +777,7 @@ func (a *App) back() {
 			return
 		}
 		a.nav++
-		a.m.SetView(model.Plan)
+		a.m.SetView(a.m.CookFrom())
 		return
 	}
 	ctx, cancel := a.ctx(2 * time.Second)

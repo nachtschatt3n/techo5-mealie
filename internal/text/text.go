@@ -56,11 +56,20 @@ var en = map[string]string{
 	"meals_not_scaled":      "Some amounts aren't scaled",
 
 	// Added by the add-on.
-	"addon_not_set_up": "Set up Mealie on the setup page",
-	"addon_tonight":    "Tonight: %s",
-	"addon_show_more":  "Show more",
-	"addon_show_first": "Back to the top",
-	"addon_more_n":     "+%d more",
+	"addon_not_set_up":  "Set up Mealie on the setup page",
+	"addon_tonight":     "Tonight: %s",
+	"addon_show_more":   "Show more",
+	"addon_show_first":  "Back to the top",
+	"addon_more_n":      "+%d more",
+	"addon_no_recipes":  "No recipes in Mealie",
+	"addon_none_found":  "No recipe found",
+	"addon_close":       "Close",
+	"addon_space":       "Space",
+	"addon_type":        "Type a recipe's name",
+	"addon_search":      "Search",
+	"addon_favorites":   "Favorites",
+	"addon_all_recipes": "All",
+	"addon_recipes":     "Recipes",
 }
 
 var de = map[string]string{
@@ -108,11 +117,20 @@ var de = map[string]string{
 	"meals_recipe_gone":     "Dieses Rezept ist nicht mehr in Mealie",
 	"meals_not_scaled":      "Manche Mengen werden nicht umgerechnet",
 
-	"addon_not_set_up": "Mealie auf der Einrichtungsseite einrichten",
-	"addon_tonight":    "Heute Abend: %s",
-	"addon_show_more":  "Mehr zeigen",
-	"addon_show_first": "Zurück zum Anfang",
-	"addon_more_n":     "+%d weitere",
+	"addon_not_set_up":  "Mealie auf der Einrichtungsseite einrichten",
+	"addon_tonight":     "Heute Abend: %s",
+	"addon_show_more":   "Mehr zeigen",
+	"addon_show_first":  "Zurück zum Anfang",
+	"addon_more_n":      "+%d weitere",
+	"addon_no_recipes":  "Keine Rezepte in Mealie",
+	"addon_none_found":  "Kein Rezept gefunden",
+	"addon_close":       "Schließen",
+	"addon_space":       "Leer",
+	"addon_type":        "Rezeptnamen tippen",
+	"addon_search":      "Suchen",
+	"addon_favorites":   "Favoriten",
+	"addon_all_recipes": "Alle",
+	"addon_recipes":     "Rezepte",
 }
 
 // Lang is the language the add-on speaks for a BCP 47 tag from hello: "de" for German, else "en".

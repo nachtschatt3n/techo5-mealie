@@ -176,6 +176,11 @@
   },
   {
    "type": "chip",
+   "id": "view_recipes",
+   "label": "Recipes"
+  },
+  {
+   "type": "chip",
    "id": "view_cooking",
    "label": "Cooking",
    "selected": true

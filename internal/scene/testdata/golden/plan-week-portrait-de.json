@@ -866,6 +866,11 @@
    "id": "view_plan",
    "label": "Plan",
    "selected": true
+  },
+  {
+   "type": "chip",
+   "id": "view_recipes",
+   "label": "Rezepte"
   }
  ]
 }
