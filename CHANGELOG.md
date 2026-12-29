@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- A **Recipes** view: every recipe in Mealie by name, with its picture and how long it takes, to open
+  without planning it first (#1). A column beside it narrows the list to a category or to your
+  favorites. Finish and the back gesture return to the list when the recipe was opened from it. A long
+  collection is shown 24 recipes at a time. A search by name, on letter keys
+  of the page's own, narrows the list as you type. `show` takes `{"page": "recipes"}`, with words to
+  search for as `recipe`.
+
 ## 1.1.0 (2026-12-06)
 
 For TECHO5 v1.6.65, the first release with #861 (the view chips in the name bar), #863 (the dots block)

@@ -80,6 +80,26 @@ func Entries(from, to time.Time, weeks bool) []mealie.Entry {
 	return es
 }
 
+// ListedRecipes is the fixtures' recipe list, with the favorites marked.
+func ListedRecipes() []mealie.ListedRecipe {
+	var out struct {
+		Items []mealie.ListedRecipe `json:"items"`
+	}
+	must(decode("recipes.json", &out))
+	var fav struct {
+		Ratings []struct {
+			RecipeID string `json:"recipeId"`
+		} `json:"ratings"`
+	}
+	must(decode("favorites.json", &fav))
+	for i := range out.Items {
+		for _, r := range fav.Ratings {
+			out.Items[i].Favorite = out.Items[i].Favorite || r.RecipeID == out.Items[i].ID
+		}
+	}
+	return out.Items
+}
+
 // Recipe is a fixture recipe by slug.
 func Recipe(slug string) (mealie.Recipe, error) {
 	var r mealie.Recipe
@@ -123,6 +143,12 @@ func Reply(m *model.Model, f model.Fetch, err error) {
 			return
 		}
 		m.PlanDone(f, Entries(f.From, f.To, true), nil)
+	case model.FetchRecipes:
+		if err != nil {
+			m.RecipesDone(f, nil, err)
+			return
+		}
+		m.RecipesDone(f, ListedRecipes(), nil)
 	case model.FetchRecipe:
 		if err != nil {
 			m.RecipeDone(f, mealie.Recipe{}, err)

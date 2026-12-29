@@ -16,12 +16,13 @@ import (
 	"github.com/nachtschatt3n/techo5-mealie/internal/mealie"
 )
 
-// View is one of the page's three views.
+// View is one of the page's four views.
 type View string
 
 const (
 	Shopping View = "shopping"
 	Plan     View = "plan"
+	Recipes  View = "recipes"
 	Cooking  View = "cooking"
 )
 
@@ -173,6 +174,7 @@ const (
 	FetchShopping FetchKind = iota
 	FetchPlan
 	FetchRecipe
+	FetchRecipes
 )
 
 // Fetch is one read the app is to make: of the kind, for the settings of generation Gen, started at
@@ -209,9 +211,13 @@ type Model struct {
 	seenAt   time.Time // the last time the page was in view or touched
 	bounce   map[string]time.Time
 
-	shop shopState
-	plan planState
-	cook cookState
+	shop    shopState
+	plan    planState
+	recipes recipesState
+	cook    cookState
+	// from is the view the open recipe was opened from, Plan or Recipes: where Finish and the back
+	// gesture go. "" is Plan.
+	from View
 
 	thumbMap map[string]string // thumbnails put, by address: kept across settings changes, as the images are
 }
@@ -267,6 +273,7 @@ func (m *Model) SetConfig(c Config) bool {
 	m.gen++
 	m.shop.reset()
 	m.plan = planState{}
+	m.recipes = recipesState{}
 	m.cook = cookState{}
 	if m.view == Cooking {
 		m.view = Shopping
@@ -289,15 +296,39 @@ func (m *Model) SetView(v View) bool {
 	if v == m.view {
 		return false
 	}
+	if v == Cooking {
+		m.leaveForCooking()
+	}
 	m.view = v
 	m.Touched()
 	return true
+}
+
+// leaveForCooking remembers the view on the page as the one the recipe is opened from.
+func (m *Model) leaveForCooking() {
+	switch m.view {
+	case Cooking:
+	case Recipes:
+		m.from = Recipes
+	default:
+		m.from = Plan
+	}
+}
+
+// CookFrom is the view the open recipe was opened from: Recipes, or Plan for any other.
+func (m *Model) CookFrom() View {
+	if m.from == Recipes {
+		return Recipes
+	}
+	return Plan
 }
 
 func (m *Model) feedFor(v View) *Feed {
 	switch v {
 	case Plan:
 		return &m.plan.feed
+	case Recipes:
+		return &m.recipes.feed
 	case Cooking:
 		return &m.cook.feed
 	}
@@ -347,6 +378,8 @@ func (m *Model) expire() {
 	}
 	m.view = Shopping
 	m.cook = cookState{}
+	r := &m.recipes
+	r.filter, r.offset, r.searching, r.query = "", 0, false, ""
 }
 
 // Tick is the clock moving: what expires does.
@@ -394,7 +427,7 @@ func (m *Model) Debounce(id string) bool {
 // Due is the fetches to start now, each marked busy until its result comes back. Nothing is fetched
 // while Mealie is not set up. The shopping list is read every 30 s while the page shows it, the plan
 // every 5 min while the page shows it, both every 5 min for the card over the clock during its hours
-// (Background), and a recipe once when opened.
+// (Background), the recipe list every 10 min while the page shows it, and a recipe once when opened.
 func (m *Model) Due() []Fetch {
 	if !m.cfg.Set() {
 		return nil
@@ -417,6 +450,10 @@ func (m *Model) Due() []Fetch {
 		from := DayStart(now)
 		out = append(out, Fetch{Kind: FetchPlan, Gen: m.gen, Started: now, Client: c, From: from, To: from.AddDate(0, 0, PlanDays-1)})
 	}
+	if m.shown && m.view == Recipes && m.recipes.feed.due(now) {
+		m.recipes.feed.Busy = true
+		out = append(out, Fetch{Kind: FetchRecipes, Gen: m.gen, Started: now, Client: c})
+	}
 	// The recipe: once when opened; a retry after a failure only while the page is in view, as the
 	// native page fetches only from its frames.
 	if m.cook.slug != "" && m.cook.c == nil && !m.cook.gone && m.cook.feed.due(now) && (m.shown || m.cook.feed.Fails == 0) {
@@ -436,7 +473,7 @@ func (m *Model) Background() bool { return m.cfg.Card && m.cfg.CardShownAt(m.now
 // NextDue is the soonest a fetch may be due, for the app's timer; zero when nothing is waited for.
 func (m *Model) NextDue() time.Time {
 	var t time.Time
-	for _, f := range []*Feed{&m.shop.feed, &m.plan.feed, &m.cook.feed} {
+	for _, f := range []*Feed{&m.shop.feed, &m.plan.feed, &m.recipes.feed, &m.cook.feed} {
 		if !f.Busy && (t.IsZero() || f.Next.Before(t)) {
 			t = f.Next
 		}

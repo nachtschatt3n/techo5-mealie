@@ -1,0 +1,446 @@
+{
+ "type": "column",
+ "children": [
+  {
+   "type": "row",
+   "weight": 1,
+   "children": [
+    {
+     "type": "list",
+     "id": "filters",
+     "weight": 1,
+     "spacing": "small",
+     "sections": [
+      {
+       "items": [
+        {
+         "type": "chip",
+         "id": "search",
+         "label": "Suchen",
+         "icon": "mdi:magnify"
+        },
+        {
+         "type": "chip",
+         "id": "filter_all",
+         "label": "Alle (14)",
+         "selected": true
+        },
+        {
+         "type": "chip",
+         "id": "filter_fav",
+         "label": "Favoriten (2)"
+        },
+        {
+         "type": "chip",
+         "id": "filter_70db8ff0421b",
+         "label": "Baking (3)"
+        },
+        {
+         "type": "chip",
+         "id": "filter_2abb37a3e1c6",
+         "label": "Breakfast (3)"
+        },
+        {
+         "type": "chip",
+         "id": "filter_3b5c575570bd",
+         "label": "Dinner (5)"
+        },
+        {
+         "type": "chip",
+         "id": "filter_2e098da0565b",
+         "label": "Salads (1)"
+        },
+        {
+         "type": "chip",
+         "id": "filter_c860982fe9c3",
+         "label": "Soups (2)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "list",
+     "id": "list_all_0",
+     "weight": 2,
+     "spacing": "small",
+     "sections": [
+      {
+       "items": [
+        {
+         "type": "row",
+         "id": "recipe_ff6c5b51cc74",
+         "children": [
+          {
+           "type": "column",
+           "weight": 1,
+           "children": [
+            {
+             "type": "text",
+             "text": "Apple cake",
+             "max_lines": 2
+            },
+            {
+             "type": "text",
+             "text": "1 Std.",
+             "size": "small",
+             "max_lines": 1
+            }
+           ],
+           "spacing": "none"
+          }
+         ],
+         "icon": "mdi:silverware-fork-knife"
+        },
+        {
+         "type": "row",
+         "id": "recipe_0e57de2a8492",
+         "children": [
+          {
+           "type": "column",
+           "weight": 1,
+           "children": [
+            {
+             "type": "text",
+             "text": "Banana bread",
+             "max_lines": 2
+            },
+            {
+             "type": "text",
+             "text": "1 Std. 10 Min.",
+             "size": "small",
+             "max_lines": 1
+            }
+           ],
+           "spacing": "none"
+          }
+         ],
+         "icon": "mdi:silverware-fork-knife"
+        },
+        {
+         "type": "row",
+         "id": "recipe_78462ee47186",
+         "children": [
+          {
+           "type": "column",
+           "weight": 1,
+           "children": [
+            {
+             "type": "text",
+             "text": "Bean chili",
+             "max_lines": 2
+            },
+            {
+             "type": "text",
+             "text": "1 Std. 30 Min.",
+             "size": "small",
+             "max_lines": 1
+            }
+           ],
+           "spacing": "none"
+          }
+         ],
+         "icon": "mdi:silverware-fork-knife"
+        },
+        {
+         "type": "row",
+         "id": "recipe_56d737dcc16f",
+         "children": [
+          {
+           "type": "column",
+           "weight": 1,
+           "children": [
+            {
+             "type": "text",
+             "text": "Carrot salad",
+             "max_lines": 2
+            },
+            {
+             "type": "text",
+             "text": "15 Min.",
+             "size": "small",
+             "max_lines": 1
+            }
+           ],
+           "spacing": "none"
+          }
+         ],
+         "icon": "mdi:silverware-fork-knife"
+        },
+        {
+         "type": "row",
+         "id": "recipe_2908d3e8fb7b",
+         "children": [
+          {
+           "type": "column",
+           "weight": 1,
+           "children": [
+            {
+             "type": "text",
+             "text": "Cheese omelette",
+             "max_lines": 2
+            },
+            {
+             "type": "text",
+             "text": "10 Min.",
+             "size": "small",
+             "max_lines": 1
+            }
+           ],
+           "spacing": "none"
+          }
+         ],
+         "icon": "mdi:silverware-fork-knife"
+        },
+        {
+         "type": "row",
+         "id": "recipe_f8a49daf92a3",
+         "children": [
+          {
+           "type": "column",
+           "weight": 1,
+           "children": [
+            {
+             "type": "text",
+             "text": "Flatbread",
+             "max_lines": 2
+            },
+            {
+             "type": "text",
+             "text": "45 Min.",
+             "size": "small",
+             "max_lines": 1
+            }
+           ],
+           "spacing": "none"
+          }
+         ],
+         "icon": "mdi:silverware-fork-knife"
+        },
+        {
+         "type": "row",
+         "id": "recipe_53141fb30b28",
+         "children": [
+          {
+           "type": "column",
+           "weight": 1,
+           "children": [
+            {
+             "type": "text",
+             "text": "Fried rice",
+             "max_lines": 2
+            },
+            {
+             "type": "text",
+             "text": "25 Min.",
+             "size": "small",
+             "max_lines": 1
+            }
+           ],
+           "spacing": "none"
+          }
+         ],
+         "icon": "mdi:silverware-fork-knife"
+        },
+        {
+         "type": "row",
+         "id": "recipe_23fcfbc58cc4",
+         "children": [
+          {
+           "type": "column",
+           "weight": 1,
+           "children": [
+            {
+             "type": "text",
+             "text": "Granola",
+             "max_lines": 2
+            },
+            {
+             "type": "text",
+             "text": "40 Min.",
+             "size": "small",
+             "max_lines": 1
+            }
+           ],
+           "spacing": "none"
+          }
+         ],
+         "icon": "mdi:silverware-fork-knife"
+        },
+        {
+         "type": "row",
+         "id": "recipe_a0687532ec95",
+         "children": [
+          {
+           "type": "column",
+           "weight": 1,
+           "children": [
+            {
+             "type": "text",
+             "text": "Lentil curry",
+             "max_lines": 2
+            },
+            {
+             "type": "text",
+             "text": "45 Min.",
+             "size": "small",
+             "max_lines": 1
+            }
+           ],
+           "spacing": "none"
+          }
+         ],
+         "icon": "mdi:silverware-fork-knife"
+        },
+        {
+         "type": "row",
+         "id": "recipe_00238499148b",
+         "children": [
+          {
+           "type": "column",
+           "weight": 1,
+           "children": [
+            {
+             "type": "text",
+             "text": "Mushroom risotto",
+             "max_lines": 2
+            },
+            {
+             "type": "text",
+             "text": "45 Min.",
+             "size": "small",
+             "max_lines": 1
+            }
+           ],
+           "spacing": "none"
+          }
+         ],
+         "icon": "mdi:silverware-fork-knife"
+        },
+        {
+         "type": "row",
+         "id": "recipe_98c93e3c6593",
+         "children": [
+          {
+           "type": "column",
+           "weight": 1,
+           "children": [
+            {
+             "type": "text",
+             "text": "Pancakes",
+             "max_lines": 2
+            },
+            {
+             "type": "text",
+             "text": "20 Min.",
+             "size": "small",
+             "max_lines": 1
+            }
+           ],
+           "spacing": "none"
+          }
+         ],
+         "icon": "mdi:silverware-fork-knife"
+        },
+        {
+         "type": "row",
+         "id": "recipe_140c16002c89",
+         "children": [
+          {
+           "type": "column",
+           "weight": 1,
+           "children": [
+            {
+             "type": "text",
+             "text": "Potato soup",
+             "max_lines": 2
+            },
+            {
+             "type": "text",
+             "text": "50 Min.",
+             "size": "small",
+             "max_lines": 1
+            }
+           ],
+           "spacing": "none"
+          }
+         ],
+         "icon": "mdi:silverware-fork-knife"
+        },
+        {
+         "type": "row",
+         "id": "recipe_3c1677952dd0",
+         "children": [
+          {
+           "type": "column",
+           "weight": 1,
+           "children": [
+            {
+             "type": "text",
+             "text": "Roast vegetables with herbs and lemon",
+             "max_lines": 2
+            },
+            {
+             "type": "text",
+             "text": "1 Std.",
+             "size": "small",
+             "max_lines": 1
+            }
+           ],
+           "spacing": "none"
+          }
+         ],
+         "icon": "mdi:silverware-fork-knife"
+        },
+        {
+         "type": "row",
+         "id": "recipe_1b9f46fd38bc",
+         "children": [
+          {
+           "type": "column",
+           "weight": 1,
+           "children": [
+            {
+             "type": "text",
+             "text": "Tomato soup",
+             "max_lines": 2
+            },
+            {
+             "type": "text",
+             "text": "45 Min.",
+             "size": "small",
+             "max_lines": 1
+            }
+           ],
+           "spacing": "none"
+          }
+         ],
+         "icon": "mdi:silverware-fork-knife"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "spacing": "small",
+ "bar": [
+  {
+   "type": "chip",
+   "id": "view_shopping",
+   "label": "Einkauf"
+  },
+  {
+   "type": "chip",
+   "id": "view_plan",
+   "label": "Plan"
+  },
+  {
+   "type": "chip",
+   "id": "view_recipes",
+   "label": "Rezepte",
+   "selected": true
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 // Command scenedump writes the add-on's page scenes for the visual comparison with the native Meals
-// page: Shopping, Plan, the Cooking overview and step 2, each for the Show 5 and the Show 8, from the
+// page: Shopping, Plan, Recipes, the Cooking overview and step 2, each for the Show 5 and the Show 8, from the
 // parity fixtures, at the fixtures' clock (2026-11-23 09:30 UTC). The scenes are made by the add-on
 // itself, against a made-up Mealie and a stand-in daemon, so they are what a device would be sent; the
 // images it put go to images/, by name.
@@ -102,8 +102,8 @@ func main() {
 	}
 }
 
-// Dump drives the add-on, connected as to a device on release version, through the four views on a screen of the size named and returns the page
-// scene of each (shopping, plan, cook-0, cook-2) and the images it put.
+// Dump drives the add-on, connected as to a device on release version, through the five pages on a screen of the size named and returns the page
+// scene of each (shopping, plan, recipes, cook-0, cook-2) and the images it put.
 func Dump(fsys fs.FS, size, lang, version string) (map[string]api.Block, map[string][]byte, error) {
 	fake, err := fakemealie.NewFrom(fsys, "")
 	if err != nil {
@@ -155,6 +155,10 @@ func Dump(fsys fs.FS, size, lang, version string) (map[string]api.Block, map[str
 		return nil, nil, err
 	}
 	if err := grab("plan"); err != nil {
+		return nil, nil, err
+	}
+	touch("view_recipes")
+	if err := grab("recipes"); err != nil {
 		return nil, nil, err
 	}
 	a.HandleEvent(command(1, "show", `{"page":"recipe","recipe":"tomato-soup"}`))

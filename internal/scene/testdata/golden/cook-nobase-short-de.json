@@ -135,6 +135,11 @@
   },
   {
    "type": "chip",
+   "id": "view_recipes",
+   "label": "Rezepte"
+  },
+  {
+   "type": "chip",
    "id": "view_cooking",
    "label": "Kochen",
    "selected": true

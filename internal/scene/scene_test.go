@@ -74,6 +74,34 @@ var cases = []struct {
 		m.SetView(model.Plan)
 		m.PlanDone(due(t, m, model.FetchPlan), nil, nil)
 	}},
+	{"recipes", func(t *testing.T, m *model.Model, _ *modeltest.Clock) {
+		m.SetShown(true)
+		m.SetView(model.Recipes)
+		modeltest.Answer(m)
+	}},
+	{"recipes-category", func(t *testing.T, m *model.Model, _ *modeltest.Clock) {
+		m.SetShown(true)
+		m.SetView(model.Recipes)
+		modeltest.Answer(m)
+		m.FilterRecipes(model.ItemKey("dinner"))
+	}},
+	{"recipes-search", func(t *testing.T, m *model.Model, _ *modeltest.Clock) {
+		m.SetView(model.Recipes)
+		modeltest.Answer(m)
+		m.Search(true, "")
+		m.Type("s")
+		m.Type("o")
+	}},
+	{"recipes-search-none", func(t *testing.T, m *model.Model, _ *modeltest.Clock) {
+		m.SetView(model.Recipes)
+		modeltest.Answer(m)
+		m.Search(true, "xyz")
+	}},
+	{"recipes-empty", func(t *testing.T, m *model.Model, _ *modeltest.Clock) {
+		m.SetShown(true)
+		m.SetView(model.Recipes)
+		m.RecipesDone(due(t, m, model.FetchRecipes), nil, nil)
+	}},
 	{"cook-0", func(t *testing.T, m *model.Model, _ *modeltest.Clock) {
 		m.OpenRecipe("tomato-soup", 1)
 		modeltest.Answer(m)
@@ -524,7 +552,7 @@ func TestCookContent(t *testing.T) {
 		// are body words on the short screen and title words on the tall one (native's 29 and 34 units).
 		for _, pg := range []api.Block{b, s2} {
 			first := pg.Children[0]
-			if len(first.Children) != 3 || first.Children[0].ID != "view_shopping" || first.Children[2].ID != "view_cooking" {
+			if len(first.Children) != 4 || first.Children[0].ID != "view_shopping" || first.Children[3].ID != "view_cooking" {
 				t.Errorf("%s: first row %+v", sc.name, first)
 			}
 		}
@@ -773,6 +801,9 @@ func TestCard(t *testing.T) {
 func TestParseID(t *testing.T) {
 	for id, ok := range map[string]bool{"item_0123456789ab": true, "item_" + model.ItemKey("x"): true, "item_0": false,
 		"item_0123456789AB": false, "item_": false, "item_x": false, "more_0": true, "more_150": true, "more": false,
+		"recipe_0123456789ab": true, "recipe_": false, "recipe_0123456789AB": false, "filter_all": true, "filter_fav": true,
+		"filter_0123456789ab": true, "filter_": false, "filter_x": false, "view_recipes": true,
+		"search": true, "search_close": true, "typed": false, "key_a": true, "key_space": true, "key_1": false, "key_": false, "key_ab": false,
 		"view_plan": true, "view_bogus": false, "dot_3": true, "step_dots": false, "timer_2": true, "use_4": false, "ing_0": false, "servings_less": false, "servings_more": false, "servings": true, "next": true, "hdr": false,
 		"plan_7": true, "plan_1234567890123456789": true, "plan_k0123456789ab": true, "plan_0": false, "plan_07": false,
 		"plan_": false, "plan_k": false, "plan_k0123456789AB": false, "plan_12345678901234567890": false, "plan_-1": false} {
@@ -1003,7 +1034,7 @@ func TestLongPlanNotesBudget(t *testing.T) {
 // carries them in a row of its own: every view's first row is its own (the header, the recipe, the
 // day cards), upright as on a landscape screen.
 func TestViewChipsInTheNameBar(t *testing.T) {
-	for _, c := range []struct{ name, view string }{{"shopping", "view_shopping"}, {"plan", "view_plan"}, {"cook-0", "view_cooking"}} {
+	for _, c := range []struct{ name, view string }{{"shopping", "view_shopping"}, {"plan", "view_plan"}, {"recipes", "view_recipes"}, {"cook-0", "view_cooking"}} {
 		for _, sc := range screens {
 			b, _ := page(t, c.name, sc.w, sc.h, "en")
 			if len(b.Bar) < 2 {

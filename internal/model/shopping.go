@@ -285,7 +285,11 @@ func (m *Model) FoldDone() {
 // ShowMore draws the page of a list too long for one scene that starts at item next (as the page's
 // "Show more" row names it, more_<next>), and the first again for 0.
 func (m *Model) ShowMore(next int) {
-	m.shop.offset = max(next, 0)
+	if m.view == Recipes {
+		m.recipes.offset = max(next, 0)
+	} else {
+		m.shop.offset = max(next, 0)
+	}
 	m.Touched()
 }
 

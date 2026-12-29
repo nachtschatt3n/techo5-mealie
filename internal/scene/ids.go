@@ -3,6 +3,8 @@ package scene
 import (
 	"strconv"
 	"strings"
+
+	"github.com/nachtschatt3n/techo5-mealie/internal/model"
 )
 
 // Block ids. The daemon's ids are names (lowercase letters, digits and underscores, starting with a
@@ -31,11 +33,23 @@ const (
 	IDPills       = "pills"
 	// IDDots is the step page's page dots, whose change event is a page to go to.
 	IDDots = "step_dots"
+	// IDFilters is the Recipes view's filter column.
+	IDFilters = "filters"
+	// IDSearch opens the recipe search, IDSearchClose leaves it, IDTyped is what is typed.
+	IDSearch      = "search"
+	IDSearchClose = "search_close"
+	IDTyped       = "typed"
 
-	PrefixView  = "view_"
-	PrefixItem  = "item_"
-	PrefixMore  = "more_"
-	PrefixPlan  = "plan_"
+	PrefixView = "view_"
+	PrefixItem = "item_"
+	PrefixMore = "more_"
+	PrefixPlan = "plan_"
+	// PrefixRecipe is a row of the recipe list: recipe_<key>, model.ItemKey of the recipe's id.
+	// PrefixFilter is a chip of its filter column: a model.RecipeFilter's Key.
+	PrefixRecipe = "recipe_"
+	PrefixFilter = "filter_"
+	// PrefixKey is a key of the search: a letter, or model.KeySpace, KeyDelete or KeyClear.
+	PrefixKey   = "key_"
 	PrefixDot   = "dot_" // chip page dots, on a device without the dots block
 	PrefixTimer = "timer_"
 	PrefixPill  = "pill_"
@@ -54,6 +68,11 @@ const (
 	KindMore
 	KindItem
 	KindPlan
+	KindRecipe
+	KindFilter
+	KindSearch
+	KindSearchClose
+	KindKey
 	KindServings
 	KindNext
 	KindBack
@@ -131,6 +150,10 @@ func ParseID(id string) (ID, bool) {
 		return ID{Kind: KindBack}, true
 	case IDFinish:
 		return ID{Kind: KindFinish}, true
+	case IDSearch:
+		return ID{Kind: KindSearch}, true
+	case IDSearchClose:
+		return ID{Kind: KindSearchClose}, true
 	case IDSheet:
 		return ID{Kind: KindSheet}, true
 	}
@@ -146,9 +169,28 @@ func ParseID(id string) (ID, bool) {
 		}
 		return ID{Kind: KindPlan, Key: k}, true
 	}
+	if k, ok := strings.CutPrefix(id, PrefixRecipe); ok {
+		if !hexKey(k) {
+			return ID{}, false
+		}
+		return ID{Kind: KindRecipe, Key: k}, true
+	}
+	if k, ok := strings.CutPrefix(id, PrefixFilter); ok {
+		if k != model.FilterAll && k != model.FilterFavorites && !hexKey(k) {
+			return ID{}, false
+		}
+		return ID{Kind: KindFilter, Key: k}, true
+	}
+	if k, ok := strings.CutPrefix(id, PrefixKey); ok {
+		switch {
+		case k == model.KeySpace, k == model.KeyDelete, k == model.KeyClear, len(k) == 1 && k[0] >= 'a' && k[0] <= 'z':
+			return ID{Kind: KindKey, Key: k}, true
+		}
+		return ID{}, false
+	}
 	if v, ok := strings.CutPrefix(id, PrefixView); ok {
 		switch v {
-		case "shopping", "plan", "cooking":
+		case "shopping", "plan", "recipes", "cooking":
 			return ID{Kind: KindView, View: v}, true
 		}
 		return ID{}, false

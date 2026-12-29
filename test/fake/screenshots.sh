@@ -7,7 +7,7 @@
 #
 #   TECHO5=../techo5 OUT=out/screenshots test/fake/screenshots.sh
 #
-# Writes $OUT/{shopping,plan,recipe,step,card}-{show5,show8}.png.
+# Writes $OUT/{shopping,plan,recipes,search,recipe,step,card}-{show5,show8}.png.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 TECHO5=${TECHO5:-$ROOT/../techo5}
@@ -34,6 +34,9 @@ for s in show5 show8; do
   session() {
     sleep 3; echo tile;              shot 3 shopping
     echo 'touch view_plan';          shot 3 plan
+    echo 'touch view_recipes';       shot 5 recipes
+    echo 'touch search'; sleep 1; echo 'touch key_s'; sleep 1; echo 'touch key_o'; shot 2 search
+    echo 'touch view_plan'; sleep 2
     echo 'touch plan_3';             shot 4 recipe    # today's dinner, Lentil curry, with its photo
     echo 'touch next'; sleep 2
     echo 'touch next'; sleep 2       # step 2, "Simmer", with its timer
@@ -45,7 +48,7 @@ for s in show5 show8; do
       -png "$live" -size "$s" -- "$ROOT/dist/amd64/techo5-mealie" > "$OUT/fake-$s.log" 2>&1 || true
   grep -qE 'touch takes the id|change takes' "$OUT/fake-$s.log" && { echo "FAIL: $s: a tap on an id the page does not have" >&2; exit 1; }
   grep -qiE 'refused|too_large|could not be drawn' "$OUT/fake-$s.log" && { echo "FAIL: $s: $(grep -iE 'refused|too_large|could not be drawn' "$OUT/fake-$s.log" | head -3)" >&2; exit 1; }
-  for v in shopping plan recipe step card; do
+  for v in shopping plan recipes search recipe step card; do
     [ -s "$OUT/$v-$s.png" ] || { echo "FAIL: $s: no $v picture" >&2; exit 1; }
   done
   rm -f "$live" "${live%.png}-card.png"

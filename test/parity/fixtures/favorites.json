@@ -1,0 +1,14 @@
+{
+ "ratings": [
+  {
+   "recipeId": "id-pancakes",
+   "rating": null,
+   "isFavorite": true
+  },
+  {
+   "recipeId": "id-soup",
+   "rating": null,
+   "isFavorite": true
+  }
+ ]
+}

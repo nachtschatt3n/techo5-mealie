@@ -155,6 +155,11 @@
    "type": "chip",
    "id": "view_plan",
    "label": "Plan"
+  },
+  {
+   "type": "chip",
+   "id": "view_recipes",
+   "label": "Rezepte"
   }
  ]
 }

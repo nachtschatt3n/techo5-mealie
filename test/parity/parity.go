@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-// FS is the fixtures: lists.json, list-<id>.json, mealplans.json, recipe-<slug>.json, about.json.
+// FS is the fixtures: lists.json, list-<id>.json, mealplans.json, recipe-<slug>.json, recipes.json, favorites.json, about.json.
 //
 //go:embed fixtures/*.json
 var FS embed.FS

@@ -13,6 +13,8 @@ The add-on talks to your Mealie server and to nothing else.
 | ![The shopping list, grouped by label, in two columns](docs/screenshots/shopping-show8.png) | ![Today and the next days of the meal plan](docs/screenshots/plan-show8.png) |
 | **Recipe** | **Cooking** |
 | ![A recipe's photo, servings and ingredients](docs/screenshots/recipe-show8.png) | ![A step with the ingredients it uses in bold and its timer running](docs/screenshots/step-show8.png) |
+| **Recipes** | |
+| ![All recipes with their pictures, the categories beside them](docs/screenshots/recipes-show8.png) | |
 
 The card over the clock, and the same pages on the smaller Echo Show 5:
 
@@ -33,6 +35,10 @@ bar, as in [these pictures](docs/screenshots/v1.6.64/).
   is kept.
 - **Plan**: today and the next six days, three days at a time (swipe for more); upright, as an agenda.
   A tap on a recipe opens it.
+- **Recipes**: every recipe in Mealie by name, with its picture and how long it takes, to open without
+  planning it first. The column beside it narrows the list to your favorites or to a category, and
+  **Search** has letter keys to find one by its name: the list narrows as you type, and plain letters
+  find accented ones ("creme" finds "Crème").
 - **Cooking**: an overview with the photo, the servings (− and +, the amounts scale with them) and the
   ingredients; then one page per step, with the ingredients that step uses in bold, a timer button for
   each time the step names ("simmer for 10 minutes"; English and German), Back and Next. The screen
@@ -87,11 +93,12 @@ The add-on adds these to the device in Home Assistant:
 
   | `command` | `args` | Reply (JSON text) |
   |---|---|---|
-  | `show` | `{"page": "shopping" \| "plan" \| "today" \| "recipe" \| "cooking", "recipe": "<slug or id>"}` | `{"page": "cooking", "title": "Tomato soup"}` |
+  | `show` | `{"page": "shopping" \| "plan" \| "recipes" \| "today" \| "recipe" \| "cooking", "recipe": "<slug or id>"}` | `{"page": "cooking", "title": "Tomato soup"}` |
   | `step` | `{"step": "next" \| "back" \| "first" \| "overview" \| "timer" \| "<n>"}` | `{"step": 2, "of": 3, "text": "…"}` |
 
-  `today` opens tonight's dinner (or the plan when nothing is planned), `cooking` the recipe last
-  cooked. An error fails the action with a short reason (`mealie: unknown page "x"`, …). Read a reply
+  With `recipes`, `recipe` is words to search the names for (`{"page": "recipes", "recipe": "soup"}`);
+  without it, all of them. `today` opens tonight's dinner (or the plan when nothing is planned),
+  `cooking` the recipe last cooked. An error fails the action with a short reason (`mealie: unknown page "x"`, …). Read a reply
   with `{{ resp.text | from_json }}`.
 
 Example: open the shopping list on a Show from a script or automation.
@@ -159,7 +166,7 @@ refused; on an older release that part looks a little different.
 | Feature | TECHO5 | Without it |
 |---|---|---|
 | Back, Next and Start as wide as the native buttons, labels centered ([#862](https://github.com/HuskerMinion/techo5/pull/862)) | v1.6.64 | They are as wide as their words. |
-| The view chips (Shopping, Plan, Cooking) in the page's name bar ([#861](https://github.com/HuskerMinion/techo5/pull/861)) | v1.6.65 | They lead the page's first row (as in the [v1.6.64 pictures](docs/screenshots/v1.6.64/)). |
+| The view chips (Shopping, Plan, Recipes, Cooking) in the page's name bar ([#861](https://github.com/HuskerMinion/techo5/pull/861)) | v1.6.65 | They lead the page's first row (as in the [v1.6.64 pictures](docs/screenshots/v1.6.64/)). |
 | Page dots under a recipe's steps, tapped to go to a step ([#863](https://github.com/HuskerMinion/techo5/pull/863)) | v1.6.65 | Small chips with a dot each. |
 | A small servings stepper, as tall as a chip ([#864](https://github.com/HuskerMinion/techo5/pull/864)) | v1.6.65 | The regular stepper, a button tall. |
 
@@ -173,9 +180,11 @@ refused; on an older release that part looks a little different.
 ## Privacy and network
 
 - The add-on connects only to the Mealie address you set: Mealie's version (no token), the shopping
-  lists, the meal plan, a recipe when it is opened, and recipe photos. It sends Mealie only your token
+  lists, the meal plan, the recipes (their names, categories and times) and which are your favorites, a
+  recipe when it is opened, and recipe photos. It sends Mealie only your token
   and, when you check or uncheck an item, that item.
-- It reads the list every 30 seconds and the plan every 5 minutes while the page shows them. For the
+- It reads the list every 30 seconds, the plan every 5 minutes and the recipes every 10 minutes while the
+  page shows them. For the
   card over the clock it reads both during the card's hours only: once when they start, then every
   5 minutes, about 360 requests a day with the default hours from noon to 10 pm. Outside them, and
   with the card off, it reads nothing unless the page is open or Home Assistant sends a command.

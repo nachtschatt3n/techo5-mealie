@@ -315,6 +315,7 @@ func (m *Model) OpenRecipe(slug string, scale float64) {
 	now := m.now()
 	slug = strings.TrimSpace(slug)
 	k := &m.cook
+	m.leaveForCooking()
 	// The same recipe by the name it was opened with, or by the other one (an id from Home Assistant,
 	// the slug from a tap in the plan): native compares the recipe it reads by id.
 	same := k.slug == slug || (k.c != nil && (k.c.Recipe.ID == slug || k.c.Recipe.Slug == slug))
@@ -367,7 +368,7 @@ func (m *Model) RecipeFeed() Feed { return m.cook.feed }
 // Finish closes the recipe and switches to Plan; the Cooking chip goes.
 func (m *Model) Finish() {
 	m.cook = cookState{photo: m.cook.photo}
-	m.view = Plan
+	m.view = m.CookFrom()
 	m.plan.feed.refetch()
 	m.Touched()
 }

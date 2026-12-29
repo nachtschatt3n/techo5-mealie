@@ -27,6 +27,9 @@ const (
 	IconCart        = "mdi:cart-outline"
 	IconCalendar    = "mdi:calendar-blank-outline"
 	IconRecipe      = "mdi:silverware-fork-knife"
+	IconSearch      = "mdi:magnify"
+	IconDelete      = "mdi:backspace-outline"
+	IconClear       = "mdi:close"
 	IconNote        = "mdi:note-text-outline"
 	IconChevronDown = "mdi:chevron-down"
 	IconMore        = "mdi:chevron-double-down"
@@ -107,6 +110,8 @@ func pageOf(s model.Snapshot, lang string, chips, kids []api.Block, f Features) 
 		kids = append(kids, State(IconSetup, text.T(lang, "addon_not_set_up"), false, lang)...)
 	case s.View == model.Plan:
 		kids = append(kids, Plan(s, lang, chips)...)
+	case s.View == model.Recipes:
+		kids = append(kids, Recipes(s, lang, chips)...)
 	case s.View == model.Cooking:
 		kids = append(kids, Cooking(s, lang, chips, f)...)
 	default:
@@ -117,7 +122,7 @@ func pageOf(s model.Snapshot, lang string, chips, kids []api.Block, f Features) 
 	return root
 }
 
-// ViewChips are the view chips: Shopping, Plan, and Cooking while a recipe is open, the view on the
+// ViewChips are the view chips: Shopping, Plan, Recipes, and Cooking while a recipe is open, the view on the
 // page selected.
 func ViewChips(s model.Snapshot, lang string) []api.Block {
 	chip := func(v model.View, key string) api.Block {
@@ -125,7 +130,8 @@ func ViewChips(s model.Snapshot, lang string) []api.Block {
 		c.Selected = s.View == v
 		return c
 	}
-	kids := []api.Block{chip(model.Shopping, "meals_shopping"), chip(model.Plan, "meals_plan")}
+	kids := []api.Block{chip(model.Shopping, "meals_shopping"), chip(model.Plan, "meals_plan"),
+		chip(model.Recipes, "addon_recipes")}
 	if s.CookShown {
 		kids = append(kids, chip(model.Cooking, "meals_cooking"))
 	}

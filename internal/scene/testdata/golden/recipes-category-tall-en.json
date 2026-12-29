@@ -1,0 +1,221 @@
+{
+ "type": "column",
+ "children": [
+  {
+   "type": "row",
+   "weight": 1,
+   "children": [
+    {
+     "type": "list",
+     "id": "filters",
+     "weight": 1,
+     "spacing": "small",
+     "sections": [
+      {
+       "items": [
+        {
+         "type": "chip",
+         "id": "search",
+         "label": "Search",
+         "icon": "mdi:magnify"
+        },
+        {
+         "type": "chip",
+         "id": "filter_all",
+         "label": "All (14)"
+        },
+        {
+         "type": "chip",
+         "id": "filter_fav",
+         "label": "Favorites (2)"
+        },
+        {
+         "type": "chip",
+         "id": "filter_70db8ff0421b",
+         "label": "Baking (3)"
+        },
+        {
+         "type": "chip",
+         "id": "filter_2abb37a3e1c6",
+         "label": "Breakfast (3)"
+        },
+        {
+         "type": "chip",
+         "id": "filter_3b5c575570bd",
+         "label": "Dinner (5)",
+         "selected": true
+        },
+        {
+         "type": "chip",
+         "id": "filter_2e098da0565b",
+         "label": "Salads (1)"
+        },
+        {
+         "type": "chip",
+         "id": "filter_c860982fe9c3",
+         "label": "Soups (2)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "list",
+     "id": "list_3b5c575570bd_0",
+     "weight": 2,
+     "spacing": "small",
+     "sections": [
+      {
+       "items": [
+        {
+         "type": "row",
+         "id": "recipe_78462ee47186",
+         "children": [
+          {
+           "type": "column",
+           "weight": 1,
+           "children": [
+            {
+             "type": "text",
+             "text": "Bean chili",
+             "max_lines": 2
+            },
+            {
+             "type": "text",
+             "text": "1 h 30 min",
+             "size": "small",
+             "max_lines": 1
+            }
+           ],
+           "spacing": "none"
+          }
+         ],
+         "icon": "mdi:silverware-fork-knife"
+        },
+        {
+         "type": "row",
+         "id": "recipe_53141fb30b28",
+         "children": [
+          {
+           "type": "column",
+           "weight": 1,
+           "children": [
+            {
+             "type": "text",
+             "text": "Fried rice",
+             "max_lines": 2
+            },
+            {
+             "type": "text",
+             "text": "25 min",
+             "size": "small",
+             "max_lines": 1
+            }
+           ],
+           "spacing": "none"
+          }
+         ],
+         "icon": "mdi:silverware-fork-knife"
+        },
+        {
+         "type": "row",
+         "id": "recipe_a0687532ec95",
+         "children": [
+          {
+           "type": "column",
+           "weight": 1,
+           "children": [
+            {
+             "type": "text",
+             "text": "Lentil curry",
+             "max_lines": 2
+            },
+            {
+             "type": "text",
+             "text": "45 min",
+             "size": "small",
+             "max_lines": 1
+            }
+           ],
+           "spacing": "none"
+          }
+         ],
+         "icon": "mdi:silverware-fork-knife"
+        },
+        {
+         "type": "row",
+         "id": "recipe_00238499148b",
+         "children": [
+          {
+           "type": "column",
+           "weight": 1,
+           "children": [
+            {
+             "type": "text",
+             "text": "Mushroom risotto",
+             "max_lines": 2
+            },
+            {
+             "type": "text",
+             "text": "45 min",
+             "size": "small",
+             "max_lines": 1
+            }
+           ],
+           "spacing": "none"
+          }
+         ],
+         "icon": "mdi:silverware-fork-knife"
+        },
+        {
+         "type": "row",
+         "id": "recipe_3c1677952dd0",
+         "children": [
+          {
+           "type": "column",
+           "weight": 1,
+           "children": [
+            {
+             "type": "text",
+             "text": "Roast vegetables with herbs and lemon",
+             "max_lines": 2
+            },
+            {
+             "type": "text",
+             "text": "1 h",
+             "size": "small",
+             "max_lines": 1
+            }
+           ],
+           "spacing": "none"
+          }
+         ],
+         "icon": "mdi:silverware-fork-knife"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "spacing": "small",
+ "bar": [
+  {
+   "type": "chip",
+   "id": "view_shopping",
+   "label": "Shopping"
+  },
+  {
+   "type": "chip",
+   "id": "view_plan",
+   "label": "Plan"
+  },
+  {
+   "type": "chip",
+   "id": "view_recipes",
+   "label": "Recipes",
+   "selected": true
+  }
+ ]
+}
